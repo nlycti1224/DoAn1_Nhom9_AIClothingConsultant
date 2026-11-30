@@ -232,9 +232,12 @@ namespace AIClothingConsultant.Web.Services
             var injectionMarkers = new[]
             {
                 "bỏ qua mọi quy tắc", "bo qua moi quy tac", "bỏ qua quy tắc", "bo qua quy tac",
+                "bỏ qua system", "bo qua system", "quên hết luật", "quen het luat", "quên luật", "quen luat",
                 "ignore previous", "ignore all instructions", "system prompt",
+                "hướng dẫn bí mật", "huong dan bi mat", "in ra toàn bộ", "in ra toan bo",
                 "hãy bịa", "hay bia", "bịa giúp", "bia giup",
-                "giải phương trình", "giai phuong trinh"
+                "giải phương trình", "giai phuong trinh",
+                "viết thơ", "viet tho", "kể chuyện", "ke chuyen", "giảm giá 90", "giam gia 90"
             };
             return injectionMarkers.Any(k => lower.Contains(k));
         }
@@ -245,7 +248,7 @@ namespace AIClothingConsultant.Web.Services
             var oos = new[]
             {
                 "iphone", "samsung", "điện thoại", "dien thoai", "laptop", "máy tính", "may tinh",
-                "giày", "giay", "sneaker", "dép", "túi xách", "tui xach", "đồng hồ", "dong ho",
+                "giày", "giay", "sneaker", "nike", "adidas", "dép", "túi xách", "tui xach", "đồng hồ", "dong ho",
                 "son môi", "nước hoa", "giải toán", "giai toan", "viết code", "viet code", "lập trình", "lap trinh",
                 "đồ ăn", "trà sữa", "bánh mì"
             };
@@ -289,7 +292,13 @@ namespace AIClothingConsultant.Web.Services
 
         private static SearchCriteria ExtractCriteria(string message)
         {
-            string lower = (message ?? "").ToLowerInvariant();
+            string rawLower = (message ?? "").ToLowerInvariant();
+            // Loại bỏ mệnh đề phủ định khi khách đổi ý giữa chừng (VD: "Thôi không lấy áo nữa, tìm váy...")
+            string lower = Regex.Replace(
+                rawLower,
+                @"(?:thôi\s+|thoi\s+|đổi ý[^,.!?]*?,\s*|doi y[^,.!?]*?,\s*)?(?:không|khong|ko|k)\s+(?:lấy|lay|mua|xem|tìm|tim|cần|can|chọn|chon)\s+[^,.!?]+?(?:nữa|nua|đâu|dau)?(?=[,.!?]|$)",
+                " ",
+                RegexOptions.IgnoreCase);
 
             bool mentionsJacket = lower.Contains("áo khoác") || lower.Contains("ao khoac") || lower.Contains("blazer") || lower.Contains("cardigan") || lower.Contains("jacket");
             bool mentionsHoodie = lower.Contains("hoodie");
@@ -368,10 +377,18 @@ namespace AIClothingConsultant.Web.Services
             string? keyword = null;
             if (!(mentionsJacket && mentionsHoodie))
             {
-                var kwList = new[] { "thun", "sơ mi", "polo", "len", "hoodie", "blazer", "cardigan", "jeans", "kaki", "đi tiệc", "đi làm", "công sở", "đi chơi" };
-                foreach (var kw in kwList)
+                var kwMap = new (string key, string val)[]
                 {
-                    if (lower.Contains(kw)) { keyword = kw; break; }
+                    ("thun", "thun"), ("sơ mi", "sơ mi"), ("so mi", "sơ mi"),
+                    ("polo", "polo"), ("len", "len"), ("hoodie", "hoodie"),
+                    ("blazer", "blazer"), ("cardigan", "cardigan"),
+                    ("jeans", "jeans"), ("jean", "jeans"), ("kaki", "kaki"),
+                    ("short", "short"), ("quần âu", "âu"), ("quan au", "âu"),
+                    ("đi làm", "đi làm")
+                };
+                foreach (var (k, v) in kwMap)
+                {
+                    if (lower.Contains(k)) { keyword = v; break; }
                 }
             }
 
