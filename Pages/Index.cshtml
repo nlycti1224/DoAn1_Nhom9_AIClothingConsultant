@@ -394,13 +394,20 @@
             </div>
         </div>
 
+        <div class="chat-quick-prompts" id="chatQuickPrompts" aria-label="Gợi ý câu hỏi nhanh">
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Áo trắng dưới 250k')">Áo trắng dưới 250k</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Phối đồ đi chơi')">Phối đồ đi chơi</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Váy đi tiệc size M')">Váy đi tiệc size M</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Áo khoác cardigan')">Áo khoác cardigan</button>
+        </div>
+
         <div class="chat-typing" id="chatTyping">
             Velour AI đang chọn gợi ý phối đồ cho bạn...
         </div>
 
         <div class="chat-input-area">
             <input type="text" id="chatInput" placeholder="Nhập câu hỏi tư vấn phối đồ..." autocomplete="off" />
-            <button class="btn-send-chat" onclick="sendChatMessage()" aria-label="Gửi tin nhắn">
+            <button type="button" class="btn-send-chat" id="btnSendChat" onclick="sendChatMessage()" aria-label="Gửi tin nhắn">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 3L10 14M21 3L14.5 21L10 14L3 9.5L21 3Z"/>
                 </svg>
