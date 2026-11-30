@@ -65,22 +65,20 @@ app.MapPost("/api/chat/reset", (OllamaService ollama) =>
     return Results.Ok(new { message = "Lịch sử chat đã được làm mới." });
 });
 
-app.MapGet("/api/products", (ProductService products) =>
+app.MapGet("/api/products", async (ProductService products) =>
 {
-    return Results.Ok(products.GetAllProducts());
+    return Results.Ok(await products.GetAllProductsAsync());
+});
+
+app.MapGet("/api/products/search", async (
+    string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword,
+    ProductService products) =>
+{
+    var list = await products.SearchAsync(category, color, size, maxPrice, minPrice, keyword);
+    return Results.Ok(list);
 });
 
 app.MapRazorPages();
-
-// === 3 endpoint test cho Q-10 — giữ để test, xóa trước khi commit nếu muốn ===
-app.MapGet("/test/filter", async (ProductService svc) =>
-    await svc.FilterByCategoryAsync("Váy", 500000));
-
-app.MapGet("/test/color-size", async (ProductService svc) =>
-    await svc.FilterByColorSizeAsync("Be", "M"));
-
-app.MapGet("/test/search", async (ProductService svc) =>
-    await svc.SearchAsync("Áo", null, "M", 400000));
 
 app.Run();
 

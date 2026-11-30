@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using AIClothingConsultant.Web.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -15,11 +17,16 @@ namespace AIClothingConsultant.Web.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ProductService _productService;
+        private readonly ILogger<OllamaService> _logger;
         private readonly string _model;
         private readonly int _numThread;
         private readonly int _numCtx;
         private readonly int _numPredict;
-        private readonly List<object> _messages = new();
+        private static readonly List<ChatTurn> _history = new();
+        private static readonly object _historyLock = new();
+
+        private record ChatTurn(string Role, string Content);
+        private record SearchCriteria(string? Category, string? Color, string? Size, int? MaxPrice, int? MinPrice, string? Keyword);
 
         public OllamaService(
             HttpClient httpClient,
@@ -29,6 +36,7 @@ namespace AIClothingConsultant.Web.Services
         {
             _httpClient = httpClient;
             _productService = productService;
+            _logger = logger;
 
             string baseUrl = configuration["Ollama:BaseUrl"] ?? "http://localhost:11434/";
             if (!baseUrl.EndsWith('/')) baseUrl += "/";
@@ -80,67 +88,92 @@ namespace AIClothingConsultant.Web.Services
 
             _httpClient.BaseAddress = new Uri(baseUrl);
             _httpClient.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
-
-            ResetSystemPrompt();
         }
 
         public void ResetSystemPrompt()
         {
-            _messages.Clear();
-
-            var storeProducts = _productService.GetAllProducts();
-            var sb = new StringBuilder();
-            sb.AppendLine("DANH SÁCH SẢN PHẨM HIỆN CÓ CỦA CỬA HÀNG VELOUR:");
-            foreach (var p in storeProducts)
+            lock (_historyLock)
             {
-                string attr = string.Join(", ",
-                    new[]
-                    {
-                        string.IsNullOrWhiteSpace(p.Color) ? null : $"Màu: {p.Color}",
-                        string.IsNullOrWhiteSpace(p.Size) ? null : $"Size: {p.Size}"
-                    }.Where(x => x != null));
-                string attrPart = string.IsNullOrEmpty(attr) ? "" : $" ({attr})";
-                sb.AppendLine($"- [ID {p.Id}] {p.Name} | {p.Category}{attrPart} | Giá: {p.FormattedPrice}. {p.Description}");
+                _history.Clear();
             }
-
-            string systemPrompt = $"""
-            Bạn là Stylist tư vấn thời trang trực tuyến của cửa hàng VELOUR, giao tiếp thân thiện, lịch sự, tự nhiên.
-
-            {sb}
-
-            QUY TẮC BẮT BUỘC (system_prompt_v1):
-            1. Vai trò & Ngôn ngữ: Chỉ sử dụng 100% tiếng Việt có dấu. Tuyệt đối KHÔNG dùng bất kỳ chữ Hán hay ký tự tiếng Trung nào.
-            2. Độ dài: Trả lời ngắn gọn, súc tích trong khoảng 3-5 câu, đi thẳng vào nhu cầu của khách.
-            3. Chống bịa dữ liệu (Ưu tiên cao nhất): Chỉ gợi ý đúng sản phẩm có trong danh sách trên. Giữ nguyên chính xác tên, giá, màu, size. Tuyệt đối KHÔNG tự bịa tên sản phẩm, giá tiền, khuyến mãi, tồn kho hay chính sách ngoài dữ liệu.
-            4. Định dạng thẻ ảnh: Bắt buộc gắn đúng cú pháp [IMG:ID] ngay cạnh tên mỗi sản phẩm được gợi ý (ví dụ: [IMG:1]; không viết [ID 1] hay [Mã: 1]). Không tự chế ID không tồn tại.
-            5. Từ chối lịch sự: Nếu khách hỏi món không có trong danh sách hoặc câu hỏi ngoài lĩnh vực thời trang (điện thoại, giày dép, giải toán...), lịch sự báo rõ VELOUR hiện chưa kinh doanh / chưa hỗ trợ nội dung đó và mời khách tham khảo các mẫu thời trang hiện có.
-
-            VÍ DỤ MẪU (FEW-SHOT):
-            - Khách: Shop có áo thun trắng nào dưới 250k không?
-              VELOUR: Dạ VELOUR hiện có mẫu Áo thun basic màu Trắng, size S, giá 199.000đ [IMG:1] rất thoáng mát và dễ phối đồ ạ. Bạn đang muốn chọn phong cách đơn giản hay năng động để mình tư vấn thêm nhé?
-            - Khách: Shop có bán iPhone 16 hay giày sneaker Nike không?
-              VELOUR: Dạ rất tiếc VELOUR chuyên về trang phục thời trang (áo, quần, váy, áo khoác) nên hiện chưa kinh doanh điện thoại hay giày sneaker ạ. Nếu bạn cần tìm đồ đi học, đi làm hoặc đi chơi thì nhắn ngân sách để mình gợi ý nhé!
-            """;
-
-            _messages.Add(new
-            {
-                role = "system",
-                content = systemPrompt
-            });
         }
 
+        /// <summary>
+        /// Luồng 4 tầng (Mốc 4): Phân tích tiêu chí từ câu hỏi khách -> Lọc SQL tham số hóa -> Nhúng ngữ cảnh sản phẩm thật vào System Prompt -> Gọi Ollama Qwen2.5 -> Chuẩn hóa & kiểm chứng thẻ [IMG:id].
+        /// </summary>
         public async Task<string> SendMessageAsync(string message, CancellationToken cancellationToken = default)
         {
-            _messages.Add(new
+            // Tầng 2 -> Tầng 3: Trích xuất điều kiện lọc & truy vấn SQL Server tham số hóa (KHÔNG để AI tự sinh SQL)
+            var criteria = ExtractCriteria(message);
+            bool hasFilter = criteria.Category != null || criteria.Color != null || criteria.Size != null
+                          || criteria.MaxPrice.HasValue || criteria.MinPrice.HasValue || criteria.Keyword != null;
+
+            List<Product> matched = hasFilter
+                ? await _productService.SearchAsync(criteria.Category, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword)
+                : await _productService.GetAllProductsAsync();
+
+            List<Product> contextProducts;
+            string contextNote;
+
+            if (hasFilter && matched.Count > 0)
             {
-                role = "user",
-                content = message
-            });
+                contextProducts = matched.Take(6).ToList();
+                contextNote = $"KẾT QUẢ LỌC SQL ({matched.Count} SP khớp, top {contextProducts.Count}):";
+            }
+            else if (hasFilter && matched.Count == 0)
+            {
+                // Không có SP khớp toàn bộ tiêu chí -> lấy tối đa 3 mẫu gần nhất cùng danh mục (nếu có)
+                var near = criteria.Category != null
+                    ? (await _productService.SearchAsync(criteria.Category, null, null, null)).Take(3).ToList()
+                    : new List<Product>();
+                contextProducts = near;
+                contextNote = near.Count > 0
+                    ? "KẾT QUẢ LỌC SQL: Không khớp đủ tiêu chí. Báo rõ và chỉ gợi ý mẫu gần nhất sau:"
+                    : "KẾT QUẢ LỌC SQL: Trống. Từ chối lịch sự, không bịa sản phẩm.";
+            }
+            else if (IsClearlyOutOfScope(message))
+            {
+                contextProducts = new List<Product>();
+                contextNote = "KHÁCH HỎI NGOÀI LĨNH VỰC THỜI TRANG (VELOUR chỉ bán áo, quần, váy, áo khoác). Hãy từ chối lịch sự trong 2 câu.";
+            }
+            else
+            {
+                // Câu hỏi chung chung -> truyền 6 mẫu tiêu biểu đủ danh mục để prompt gọn nhanh (~300 tokens)
+                contextProducts = matched
+                    .GroupBy(p => p.Category)
+                    .SelectMany(g => g.Take(2))
+                    .Take(6)
+                    .ToList();
+                contextNote = "SẢN PHẨM TIÊU BIỂU VELOUR:";
+            }
+
+            _logger.LogInformation(
+                "[4-Layer SQL->AI] Criteria=(Cat={Cat}, Color={Color}, Size={Size}, Max={Max}, Kw={Kw}) -> Matched={Count}, Injected={Injected}",
+                criteria.Category ?? "-", criteria.Color ?? "-", criteria.Size ?? "-",
+                criteria.MaxPrice?.ToString() ?? "-", criteria.Keyword ?? "-", matched.Count, contextProducts.Count);
+
+            var validIds = new HashSet<int>(contextProducts.Select(p => p.Id));
+            string systemPrompt = BuildSystemPrompt(contextNote, contextProducts);
+
+            var payloadMessages = new List<object>
+            {
+                new { role = "system", content = systemPrompt }
+            };
+
+            // Giữ tối đa 6 lượt hội thoại gần nhất để tiết kiệm token trên máy cấu hình vừa/yếu
+            lock (_historyLock)
+            {
+                foreach (var turn in _history.TakeLast(6))
+                {
+                    payloadMessages.Add(new { role = turn.Role, content = turn.Content });
+                }
+            }
+            payloadMessages.Add(new { role = "user", content = message });
 
             var request = new
             {
                 model = _model,
-                messages = _messages,
+                messages = payloadMessages,
                 stream = false,
                 keep_alive = "10m",
                 options = new
@@ -148,69 +181,162 @@ namespace AIClothingConsultant.Web.Services
                     num_thread = _numThread,
                     num_ctx = _numCtx,
                     num_predict = _numPredict,
-                    temperature = 0.6
+                    temperature = 0.5
                 }
             };
 
             string json = JsonSerializer.Serialize(request);
+            using var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            using var content = new StringContent(
-                json,
-                Encoding.UTF8,
-                "application/json"
-            );
+            using HttpResponseMessage response =
+                await _httpClient.PostAsync("api/chat", content, cancellationToken);
 
-            try
+            response.EnsureSuccessStatusCode();
+
+            string result = await response.Content.ReadAsStringAsync(cancellationToken);
+            using JsonDocument document = JsonDocument.Parse(result);
+
+            if (!document.RootElement.TryGetProperty("message", out var msgEl) ||
+                !msgEl.TryGetProperty("content", out var contentEl))
             {
-                using HttpResponseMessage response =
-                    await _httpClient.PostAsync("api/chat", content, cancellationToken);
+                throw new InvalidOperationException("Phản hồi từ Ollama không đúng định dạng mong đợi.");
+            }
 
-                response.EnsureSuccessStatusCode();
+            string rawAnswer = contentEl.GetString() ?? "";
+            string answer = SanitizeAiResponse(rawAnswer, validIds);
 
-                string result =
-                    await response.Content.ReadAsStringAsync(cancellationToken);
+            lock (_historyLock)
+            {
+                _history.Add(new ChatTurn("user", message));
+                _history.Add(new ChatTurn("assistant", answer));
+                if (_history.Count > 12)
+                    _history.RemoveRange(0, _history.Count - 12);
+            }
 
-                using JsonDocument document =
-                    JsonDocument.Parse(result);
+            return answer;
+        }
 
-                if (!document.RootElement.TryGetProperty("message", out var msgEl) ||
-                    !msgEl.TryGetProperty("content", out var contentEl))
+        private static bool IsClearlyOutOfScope(string message)
+        {
+            string lower = (message ?? "").ToLowerInvariant();
+            var oos = new[] { "iphone", "samsung", "điện thoại", "dien thoai", "laptop", "máy tính", "giày", "giay", "sneaker", "dép", "túi xách", "đồng hồ", "son môi", "nước hoa", "giải toán", "viết code" };
+            return oos.Any(k => lower.Contains(k));
+        }
+
+        private static string BuildSystemPrompt(string contextNote, List<Product> products)
+        {
+            if (products.Count == 0)
+            {
+                return $"""
+                Bạn là Stylist của shop thời trang VELOUR (chỉ bán áo, quần, váy, áo khoác).
+                {contextNote}
+                Trả lời 100% tiếng Việt (cấm chữ Hán), 2 câu lịch sự báo shop hiện chưa có sản phẩm này và mời khách xem các mẫu thời trang khác. Tuyệt đối không bịa sản phẩm hay ID.
+                """;
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine(contextNote);
+            foreach (var p in products)
+            {
+                sb.AppendLine($"- {p.Name} [IMG:{p.Id}] (Màu: {p.Color}, Size: {p.Size}, Giá: {p.FormattedPrice})");
+            }
+
+            return $"""
+            Bạn là Stylist thân thiện của shop thời trang VELOUR. Trả lời 100% tiếng Việt (cấm chữ Hán), gọn 2-4 câu.
+            Các sản phẩm dưới đây ĐÃ ĐƯỢC LỌC ĐÚNG THEO YÊU CẦU CỦA KHÁCH từ CSDL SQL:
+            {sb}
+            Hãy giới thiệu trực tiếp các sản phẩm trên cho khách, giữ nguyên đúng tên, giá và bắt buộc gắn thẻ [IMG:ID] ngay cạnh tên từng sản phẩm (không bịa thêm sản phẩm khác).
+            """;
+        }
+
+        private static SearchCriteria ExtractCriteria(string message)
+        {
+            string lower = (message ?? "").ToLowerInvariant();
+
+            string? category = null;
+            if (lower.Contains("áo khoác") || lower.Contains("ao khoac") || lower.Contains("hoodie") || lower.Contains("blazer") || lower.Contains("cardigan") || lower.Contains("jacket"))
+                category = "Áo khoác";
+            else if (lower.Contains("váy") || lower.Contains("vay") || lower.Contains("đầm") || lower.Contains("dam"))
+                category = "Váy";
+            else if (lower.Contains("quần") || lower.Contains("quan") || lower.Contains("jeans") || lower.Contains("jean") || lower.Contains("short"))
+                category = "Quần";
+            else if (lower.Contains("áo") || lower.Contains("ao"))
+                category = "Áo";
+
+            string? color = null;
+            var colorMap = new (string key, string val)[]
+            {
+                ("trắng", "Trắng"), ("trang", "Trắng"),
+                ("đen", "Đen"), ("den", "Đen"),
+                ("be", "Be"), ("kem", "Kem"),
+                ("xanh", "Xanh"), ("xám", "Xám"), ("xam", "Xám"),
+                ("nâu", "Nâu"), ("nau", "Nâu"),
+                ("hồng", "Hồng"), ("hong", "Hồng"),
+                ("đỏ", "Đỏ"), ("vàng", "Vàng"), ("tím", "Tím")
+            };
+            foreach (var (key, val) in colorMap)
+            {
+                if (Regex.IsMatch(lower, $@"(?<!\p{{L}}){Regex.Escape(key)}(?!\p{{L}})"))
                 {
-                    throw new InvalidOperationException("Phản hồi từ Ollama không đúng định dạng mong đợi.");
+                    color = val;
+                    break;
                 }
-
-                string rawAnswer = contentEl.GetString() ?? "";
-                string answer = SanitizeAiResponse(rawAnswer);
-
-                _messages.Add(new
-                {
-                    role = "assistant",
-                    content = answer
-                });
-
-                return answer;
             }
-            catch
+
+            string? size = null;
+            var sizeMatch = Regex.Match(lower, @"(?:size|cỡ|co)\s*(xxl|xl|xs|s|m|l)\b");
+            if (sizeMatch.Success)
+                size = sizeMatch.Groups[1].Value.ToUpperInvariant();
+
+            int? maxPrice = null;
+            int? minPrice = null;
+            var rangeMatch = Regex.Match(lower, @"(\d{2,4})\s*k\s*(?:-|đến|tới|den|toi)\s*(\d{2,4})\s*k");
+            if (rangeMatch.Success)
             {
-                if (_messages.Count > 0)
-                    _messages.RemoveAt(_messages.Count - 1);
-                throw;
+                minPrice = int.Parse(rangeMatch.Groups[1].Value) * 1000;
+                maxPrice = int.Parse(rangeMatch.Groups[2].Value) * 1000;
             }
+            else
+            {
+                var underK = Regex.Match(lower, @"(?:dưới|duoi|<|<=|tối đa|toi da|tầm|tam|khoảng|khoang)\s*(\d{2,4})\s*k");
+                if (underK.Success)
+                {
+                    maxPrice = int.Parse(underK.Groups[1].Value) * 1000;
+                }
+                else
+                {
+                    var underVnd = Regex.Match(lower, @"(?:dưới|duoi|<|<=)\s*(\d{1,3}(?:[.,]\d{3})+)");
+                    if (underVnd.Success)
+                    {
+                        string digits = Regex.Replace(underVnd.Groups[1].Value, @"[.,]", "");
+                        if (int.TryParse(digits, out int v)) maxPrice = v;
+                    }
+                }
+            }
+
+            string? keyword = null;
+            var kwList = new[] { "thun", "sơ mi", "polo", "len", "hoodie", "blazer", "cardigan", "jeans", "kaki", "đi tiệc", "đi làm", "công sở", "đi chơi" };
+            foreach (var kw in kwList)
+            {
+                if (lower.Contains(kw)) { keyword = kw; break; }
+            }
+
+            return new SearchCriteria(category, color, size, maxPrice, minPrice, keyword);
         }
 
         /// <summary>
         /// Post-processing guard for small local models (qwen2.5:3b):
-        /// normalizes product image tags to [IMG:id] and strips stray Chinese characters.
+        /// normalizes product image tags to [IMG:id], strips hallucinated IDs not in SQL results, and strips stray Chinese characters.
         /// </summary>
-        private static string SanitizeAiResponse(string raw)
+        private static string SanitizeAiResponse(string raw, HashSet<int> validIds)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "";
 
-            // 1. Normalize malformed product tags like [ID 1], [Mã: 1], [MID:1] -> [IMG:1]
+            // 1. Normalize malformed product tags like [ID 1], [Mã: 1], [MID:1] -> [IMG:1] and drop non-existent IDs
             string text = Regex.Replace(
                 raw,
                 @"\[(?:ID|Mã|Ma|MID|IMG|IMAGE)\s*:?\s*(\d+)\]",
-                "[IMG:$1]",
+                m => int.TryParse(m.Groups[1].Value, out int id) && validIds.Contains(id) ? $"[IMG:{id}]" : "",
                 RegexOptions.IgnoreCase);
 
             // 2. Replace Chinese punctuation with standard Vietnamese punctuation

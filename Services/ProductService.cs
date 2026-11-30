@@ -100,37 +100,60 @@ public class ProductService
         return await ReadAllAsync(cmd);
     }
 
-    // (3) Kết hợp nhiều tiêu chí, NULL = bỏ qua
+    // (3) Kết hợp nhiều tiêu chí bằng SQL tham số hóa (chống SQL Injection), NULL = bỏ qua
     public async Task<List<Product>> SearchAsync(
-        string? category, string? color, string? size, int? maxPrice)
+        string? category, string? color, string? size, int? maxPrice, int? minPrice = null, string? keyword = null)
     {
         if (string.IsNullOrWhiteSpace(_connStr))
-            return LoadFallbackFromCsv()
-                .Where(p => (string.IsNullOrWhiteSpace(category) || string.Equals(p.Category, category, StringComparison.OrdinalIgnoreCase))
-                         && (string.IsNullOrWhiteSpace(color)    || string.Equals(p.Color, color, StringComparison.OrdinalIgnoreCase))
-                         && (string.IsNullOrWhiteSpace(size)     || string.Equals(p.Size, size, StringComparison.OrdinalIgnoreCase))
-                         && (!maxPrice.HasValue                  || p.Price <= maxPrice.Value))
-                .OrderBy(p => p.Price)
-                .ToList();
+            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword);
 
-        const string sql = @"
-            SELECT p.Id, p.Name, c.CategoryName AS Category, p.Price,
-                   p.Size, p.Color, p.Description, p.ImageUrl
-            FROM dbo.Products p
-            JOIN dbo.Categories c ON c.CategoryId = p.CategoryId
-            WHERE (@Cat      IS NULL OR c.CategoryName = @Cat)
-              AND (@Color    IS NULL OR p.Color        = @Color)
-              AND (@Size     IS NULL OR p.Size         = @Size)
-              AND (@MaxPrice IS NULL OR p.Price       <= @MaxPrice)
-            ORDER BY p.Price ASC;";
+        try
+        {
+            const string sql = @"
+                SELECT p.Id, p.Name, c.CategoryName AS Category, p.Price,
+                       p.Size, p.Color, p.Description, p.ImageUrl
+                FROM dbo.Products p
+                JOIN dbo.Categories c ON c.CategoryId = p.CategoryId
+                WHERE (@Cat      IS NULL OR c.CategoryName LIKE N'%' + @Cat + N'%')
+                  AND (@Color    IS NULL OR p.Color        LIKE N'%' + @Color + N'%')
+                  AND (@Size     IS NULL OR UPPER(p.Size)  = UPPER(@Size))
+                  AND (@MaxPrice IS NULL OR p.Price       <= @MaxPrice)
+                  AND (@MinPrice IS NULL OR p.Price       >= @MinPrice)
+                  AND (@Keyword  IS NULL OR p.Name         LIKE N'%' + @Keyword + N'%'
+                                         OR p.Description  LIKE N'%' + @Keyword + N'%')
+                ORDER BY p.Price ASC, p.Id ASC;";
 
-        await using var conn = new SqlConnection(_connStr);
-        await using var cmd  = new SqlCommand(sql, conn);
-        cmd.Parameters.Add("@Cat",      System.Data.SqlDbType.NVarChar, 100).Value = (object?)category ?? DBNull.Value;
-        cmd.Parameters.Add("@Color",    System.Data.SqlDbType.NVarChar, 50 ).Value = (object?)color    ?? DBNull.Value;
-        cmd.Parameters.Add("@Size",     System.Data.SqlDbType.NVarChar, 10 ).Value = (object?)size     ?? DBNull.Value;
-        cmd.Parameters.Add("@MaxPrice", System.Data.SqlDbType.Int          ).Value = (object?)maxPrice ?? DBNull.Value;
-        return await ReadAllAsync(cmd);
+            await using var conn = new SqlConnection(_connStr);
+            await using var cmd  = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@Cat",      System.Data.SqlDbType.NVarChar, 100).Value = string.IsNullOrWhiteSpace(category) ? DBNull.Value : category.Trim();
+            cmd.Parameters.Add("@Color",    System.Data.SqlDbType.NVarChar, 50 ).Value = string.IsNullOrWhiteSpace(color)    ? DBNull.Value : color.Trim();
+            cmd.Parameters.Add("@Size",     System.Data.SqlDbType.NVarChar, 10 ).Value = string.IsNullOrWhiteSpace(size)     ? DBNull.Value : size.Trim();
+            cmd.Parameters.Add("@MaxPrice", System.Data.SqlDbType.Int          ).Value = maxPrice.HasValue ? maxPrice.Value : DBNull.Value;
+            cmd.Parameters.Add("@MinPrice", System.Data.SqlDbType.Int          ).Value = minPrice.HasValue ? minPrice.Value : DBNull.Value;
+            cmd.Parameters.Add("@Keyword",  System.Data.SqlDbType.NVarChar, 100).Value = string.IsNullOrWhiteSpace(keyword)  ? DBNull.Value : keyword.Trim();
+            return await ReadAllAsync(cmd);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "SQL SearchAsync unavailable. Falling back to 02_Data/products.csv.");
+            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword);
+        }
+    }
+
+    private static List<Product> FilterInMemory(
+        List<Product> source, string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword)
+    {
+        return source
+            .Where(p => (string.IsNullOrWhiteSpace(category) || p.Category.Contains(category, StringComparison.OrdinalIgnoreCase))
+                     && (string.IsNullOrWhiteSpace(color)    || p.Color.Contains(color, StringComparison.OrdinalIgnoreCase))
+                     && (string.IsNullOrWhiteSpace(size)     || string.Equals(p.Size, size, StringComparison.OrdinalIgnoreCase))
+                     && (!maxPrice.HasValue                  || p.Price <= maxPrice.Value)
+                     && (!minPrice.HasValue                  || p.Price >= minPrice.Value)
+                     && (string.IsNullOrWhiteSpace(keyword)  || p.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                                             || p.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(p => p.Price)
+            .ThenBy(p => p.Id)
+            .ToList();
     }
 
     // === Helper map SqlDataReader → Product (khớp model thật của Ly) ===
