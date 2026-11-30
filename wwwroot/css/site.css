@@ -1377,12 +1377,41 @@ button, input {
 }
 
 .msg-card-product img {
-    width: 48px;
-    height: 62px;
+    width: 50px;
+    height: 64px;
+    flex-shrink: 0;
     object-fit: cover;
     object-position: center top;
-    border-radius: 3px;
+    border-radius: 4px;
     cursor: pointer;
+    background: var(--bg-soft);
+}
+
+.msg-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.msg-card-name {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.msg-card-meta {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin: 2px 0;
+}
+
+.msg-card-price {
+    color: var(--accent-dark);
+    font-weight: 700;
+    font-size: 0.78rem;
 }
 
 .msg-card-btn {
@@ -1395,6 +1424,43 @@ button, input {
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.msg-card-btn:hover {
+    background: var(--accent-dark);
+}
+
+.chat-quick-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border);
+}
+
+.quick-prompt-btn {
+    background: #fff;
+    color: var(--accent-dark);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.quick-prompt-btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.quick-prompt-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .chat-typing {
@@ -1412,10 +1478,12 @@ button, input {
     background: #fff;
     padding: 10px;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 .chat-input-area input {
     flex: 1;
+    min-width: 0;
     border: 1px solid var(--border-strong);
     border-radius: 4px;
     padding: 9px 12px;
@@ -1430,6 +1498,7 @@ button, input {
 
 .btn-send-chat {
     width: 40px;
+    flex-shrink: 0;
     border: none;
     border-radius: 4px;
     background: var(--accent);
@@ -1440,8 +1509,13 @@ button, input {
     cursor: pointer;
 }
 
-.btn-send-chat:hover {
+.btn-send-chat:hover:not(:disabled) {
     background: var(--accent-dark);
+}
+
+.btn-send-chat:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* ==================== TOAST ==================== */
@@ -1467,6 +1541,12 @@ button, input {
 }
 
 /* ==================== RESPONSIVE ==================== */
+@media (max-width: 1366px) {
+    .chat-popup {
+        max-height: calc(100vh - 110px);
+    }
+}
+
 @media (max-width: 1080px) {
     .products-grid {
         grid-template-columns: repeat(3, 1fr);
@@ -1518,9 +1598,22 @@ button, input {
     .pm-grid {
         grid-template-columns: 1fr;
     }
+    .chat-widget-wrap {
+        right: 12px;
+        bottom: 12px;
+    }
     .chat-popup {
         width: calc(100vw - 24px);
-        height: min(500px, calc(100vh - 100px));
+        max-width: calc(100vw - 24px);
+        height: min(520px, calc(100dvh - 96px));
+    }
+    .chat-quick-prompts {
+        padding: 6px 10px;
+        gap: 5px;
+    }
+    .quick-prompt-btn {
+        font-size: 0.68rem;
+        padding: 4px 8px;
     }
     .footer-grid {
         grid-template-columns: 1fr;
