@@ -386,16 +386,39 @@ function askAiAboutProduct(productId) {
     }
 }
 
+let isChatSending = false;
+
+function sendQuickPrompt(promptText) {
+    if (isChatSending) return;
+    openChat();
+    const input = document.getElementById('chatInput');
+    if (!input) return;
+    input.value = promptText;
+    sendChatMessage();
+}
+
+function setChatControlsDisabled(disabled) {
+    const input = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('btnSendChat');
+    if (input) input.disabled = disabled;
+    if (sendBtn) sendBtn.disabled = disabled;
+    document.querySelectorAll('.quick-prompt-btn').forEach(btn => {
+        btn.disabled = disabled;
+    });
+}
+
 async function sendChatMessage() {
+    if (isChatSending) return;
     const input = document.getElementById('chatInput');
     if (!input) return;
 
     const message = input.value.trim();
     if (!message) return;
 
+    isChatSending = true;
     appendMessage('user', message);
     input.value = '';
-    input.disabled = true;
+    setChatControlsDisabled(true);
 
     const typing = document.getElementById('chatTyping');
     if (typing) typing.style.display = 'block';
@@ -435,7 +458,8 @@ async function sendChatMessage() {
         }
     } finally {
         clearTimeout(timeoutId);
-        input.disabled = false;
+        isChatSending = false;
+        setChatControlsDisabled(false);
         input.focus();
         scrollChatToBottom();
     }
@@ -456,14 +480,23 @@ function appendMessage(sender, text) {
         const pid = parseInt(match[1]);
         const prod = allProducts.find(p => p.id === pid);
         if (prod) {
+            const imgSrc = prod.imageUrl || '/images/prod_1.jpg';
+            const metaParts = [];
+            if (prod.size) metaParts.push(`Size ${prod.size}`);
+            if (prod.color) metaParts.push(prod.color);
+            const metaHtml = metaParts.length
+                ? `<div class="msg-card-meta">${metaParts.join(' · ')}</div>`
+                : '';
+
             productCardsHtml += `
                 <div class="msg-card-product">
-                    <img src="${prod.imageUrl}" alt="${prod.name}" onclick="showProductModal(${prod.id})" />
-                    <div style="flex-grow: 1;">
-                        <div style="font-weight: 600; font-size: 0.82rem;">${prod.name}</div>
-                        <div style="color: var(--accent-dark); font-weight: 600; font-size: 0.78rem;">${prod.formattedPrice}</div>
+                    <img src="${imgSrc}" alt="${prod.name}" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" onclick="showProductModal(${prod.id})" />
+                    <div class="msg-card-info">
+                        <div class="msg-card-name" onclick="showProductModal(${prod.id})" title="${prod.name}">${prod.name}</div>
+                        ${metaHtml}
+                        <div class="msg-card-price">${prod.formattedPrice}</div>
                     </div>
-                    <button class="msg-card-btn" onclick="addToCart(${prod.id})">+ Giỏ</button>
+                    <button type="button" class="msg-card-btn" onclick="addToCart(${prod.id})">+ Giỏ</button>
                 </div>
             `;
         }
