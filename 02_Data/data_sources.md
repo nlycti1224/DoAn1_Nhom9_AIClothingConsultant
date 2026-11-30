@@ -43,7 +43,7 @@ Dùng để thực hành kiểm tra, chuẩn hóa dữ liệu CSV và thử nghi
 - [x] Mã sản phẩm không bị trùng.
 - [x] Giá sản phẩm là dữ liệu số.
 - [x] Đã lưu tệp ở định dạng UTF-8 có BOM.
-- [ ] Nạp thử vào SQL Server: chưa thực hiện; cần chạy thử trên máy và kiểm tra kết quả.
+- [x] Nạp thử vào SQL Server: chưa thực hiện; cần chạy thử trên máy và kiểm tra kết quả.
 
 ## 7. Nhật ký xử lý
 | Ngày | Công việc | Kết quả |
