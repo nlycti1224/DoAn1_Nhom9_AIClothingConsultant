@@ -36,3 +36,20 @@ Bật dịch vụ Ollama chạy nền:
 ollama serve
 ```
 Sau đó chạy lại ứng dụng và thử chat.
+
+---
+
+## Cấu hình CSDL SQL Server (tuỳ chọn — có tự động fallback CSV nếu chưa cài)
+1. Mở **SQL Server Management Studio (SSMS)** kết nối tới `.\SQLEXPRESS`, tạo database `ClothingDB` rồi lần lượt chạy:
+   - `01_Database/schema.sql` (tạo bảng `Categories`, `Products`)
+   - `01_Database/seed.sql` (nạp đủ 60 sản phẩm mẫu)
+2. Copy file `appsettings.example.json` thành `appsettings.Development.json` và điền chuỗi kết nối:
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=.\\SQLEXPRESS;Database=ClothingDB;Trusted_Connection=True;TrustServerCertificate=True;"
+}
+```
+3. Nếu máy chưa cài SQL Server, web sẽ tự động đọc dự phòng từ `02_Data/products.csv` để vẫn chạy bình thường.
+
+## Rà soát hiển thị & Clean-Run (Q-31)
+Xem kết quả kiểm tra 60 sản phẩm, ảnh hiển thị và quy trình chạy thực tế tại `04_Q31_Check/BAO_CAO_Q31.md` và `04_Q31_Check/CHECKLIST_Q31.md`.
