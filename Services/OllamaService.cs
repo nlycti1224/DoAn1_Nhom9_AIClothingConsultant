@@ -497,12 +497,6 @@ namespace AIClothingConsultant.Web.Services
             return oos.Any(k => lower.Contains(k));
         }
 
-        /// <summary>
-        /// System Prompt v3:
-        /// - Hỏi ngược lại khi khách nói ngoại hình béo/mũm mĩm mà chưa rõ nhu cầu.
-        /// - Bắt buộc giải thích TẠI SAO chọn sản phẩm đó dựa trên dữ liệu SQL (form dáng, màu, size).
-        /// - Chống bịa tên/giá/màu/size, bắt buộc thẻ [IMG:ID], cấm chữ Hán.
-        /// </summary>
         private static string BuildSystemPrompt(string contextNote, List<Product> products, bool needClarification, bool chubbyContext)
         {
             if (needClarification)
@@ -526,8 +520,7 @@ namespace AIClothingConsultant.Web.Services
             var sb = new StringBuilder();
             sb.AppendLine(contextNote);
             foreach (var p in products)
-            {
-                string desc = string.IsNullOrWhiteSpace(p.Description) ? "" : $", Mô tả: {p.Description}";
+            {                string desc = string.IsNullOrWhiteSpace(p.Description) ? "" : $", Mô tả: {p.Description}";
                 sb.AppendLine($"- {p.Name} [IMG:{p.Id}] (Màu: {p.Color}, Size: {p.Size}, Giá: {p.FormattedPrice}{desc})");
             }
 
@@ -586,8 +579,7 @@ namespace AIClothingConsultant.Web.Services
 
             string? color = null;
             var colorMap = new (string key, string val)[]
-            {
-                ("trắng", "Trắng"), ("trang", "Trắng"), ("trag", "Trắng"),
+            {                ("trắng", "Trắng"), ("trang", "Trắng"), ("trag", "Trắng"),
                 ("đen", "Đen"), ("den", "Đen"),
                 ("be", "Be"), ("kem", "Kem"),
                 ("xanh", "Xanh"), ("xám", "Xám"), ("xam", "Xám"),
@@ -598,8 +590,7 @@ namespace AIClothingConsultant.Web.Services
             foreach (var (key, val) in colorMap)
             {
                 if (Regex.IsMatch(lower, $@"(?<!\p{{L}}){Regex.Escape(key)}(?!\p{{L}})"))
-                {
-                    color = val;
+                {                    color = val;
                     break;
                 }
             }
@@ -613,29 +604,23 @@ namespace AIClothingConsultant.Web.Services
             int? minPrice = null;
             var rangeMatch = Regex.Match(lower, @"(\d{2,4})\s*k\s*(?:-|đến|tới|den|toi)\s*(\d{2,4})\s*k");
             if (rangeMatch.Success)
-            {
-                minPrice = int.Parse(rangeMatch.Groups[1].Value) * 1000;
+            {                minPrice = int.Parse(rangeMatch.Groups[1].Value) * 1000;
                 maxPrice = int.Parse(rangeMatch.Groups[2].Value) * 1000;
             }
             else
-            {
-                var overK = Regex.Match(lower, @"(?:trên|tren|>|>=|từ|tu)\s*(\d{2,4})\s*k");
+            {                var overK = Regex.Match(lower, @"(?:trên|tren|>|>=|từ|tu)\s*(\d{2,4})\s*k");
                 if (overK.Success)
-                {
-                    minPrice = int.Parse(overK.Groups[1].Value) * 1000;
+                {                    minPrice = int.Parse(overK.Groups[1].Value) * 1000;
                 }
 
                 var underK = Regex.Match(lower, @"(?:dưới|duoi|<|<=|tối đa|toi da|tầm|tam|khoảng|khoang)\s*(\d{2,4})\s*k");
                 if (underK.Success)
-                {
-                    maxPrice = int.Parse(underK.Groups[1].Value) * 1000;
+                {                    maxPrice = int.Parse(underK.Groups[1].Value) * 1000;
                 }
                 else
-                {
-                    var underVnd = Regex.Match(lower, @"(?:dưới|duoi|<|<=)\s*(\d{1,3}(?:[.,]\d{3})+)");
+                {                    var underVnd = Regex.Match(lower, @"(?:dưới|duoi|<|<=)\s*(\d{1,3}(?:[.,]\d{3})+)");
                     if (underVnd.Success)
-                    {
-                        string digits = Regex.Replace(underVnd.Groups[1].Value, @"[.,]", "");
+                    {                        string digits = Regex.Replace(underVnd.Groups[1].Value, @"[.,]", "");
                         if (int.TryParse(digits, out int v)) maxPrice = v;
                     }
                 }
@@ -643,10 +628,8 @@ namespace AIClothingConsultant.Web.Services
 
             string? keyword = null;
             if (!(mentionsJacket && mentionsHoodie))
-            {
-                var kwMap = new (string key, string val)[]
-                {
-                    ("thun", "thun"), ("sơ mi", "sơ mi"), ("so mi", "sơ mi"),
+            {                var kwMap = new (string key, string val)[]
+                {                    ("thun", "thun"), ("sơ mi", "sơ mi"), ("so mi", "sơ mi"),
                     ("polo", "polo"), ("len", "len"), ("hoodie", "hoodie"),
                     ("blazer", "blazer"), ("cardigan", "cardigan"),
                     ("jeans", "jeans"), ("jean", "jeans"), ("kaki", "kaki"),
@@ -655,18 +638,58 @@ namespace AIClothingConsultant.Web.Services
                     ("đi làm", "đi làm")
                 };
                 foreach (var (k, v) in kwMap)
-                {
-                    if (lower.Contains(k)) { keyword = v; break; }
+                {                    if (lower.Contains(k)) { keyword = v; break; }
                 }
             }
 
             return new SearchCriteria(category, color, size, maxPrice, minPrice, keyword, isChubby, hasStyleOrOccasion);
         }
 
+        private static List<Product> SelectDiverseProducts(List<Product> items, int maxCount)
+        {
+            if (items.Count <= maxCount) return items;
+
+            static string StyleKey(Product p)
+            {
+                string name = (p.Name ?? "").Trim();
+                foreach (var suffix in new[] { " cổ điển", " phối màu" })
+                {                    if (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                    {                        name = name[..^suffix.Length].Trim();
+                        break;
+                    }
+                }
+                return name.ToLowerInvariant();
+            }
+
+            var selected = new List<Product>(maxCount);
+            var usedIds = new HashSet<int>();
+
+            foreach (var group in items.GroupBy(StyleKey))
+            {                var first = group.First();
+                selected.Add(first);
+                usedIds.Add(first.Id);
+                if (selected.Count == maxCount) return selected;
+            }
+
+            foreach (var p in items)
+            {                if (usedIds.Add(p.Id))
+                {                    selected.Add(p);
+                    if (selected.Count == maxCount) break;
+                }
+            }
+
+            return selected;
+        }
+
+        /// <summary>
+        /// Post-processing guard for small local models (qwen2.5:3b):
+        /// normalizes product image tags to [IMG:id], strips hallucinated IDs not in SQL results, and strips stray Chinese characters.
+        /// </summary>
         private static string SanitizeAiResponse(string raw, HashSet<int> validIds)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "";
 
+            // 1. Normalize malformed product tags like [ID 1], [Mã: 1], [MID:1] -> [IMG:1] and drop non-existent IDs
             string text = Regex.Replace(
                 raw,
                 @"\[(?:ID|Mã|Ma|MID|IMG|IMAGE)\s*:?\s*(\d+)\]",
