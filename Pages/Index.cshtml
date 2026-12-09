@@ -1,227 +1,229 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "VELOUR DESIGN — Thời Trang Thiết Kế & Trợ Lý Phối Đồ AI";
+    ViewData["Title"] = "VELOUR — Thời Trang Đa Giới Tính & Trợ Lý Phối Đồ AI";
 }
 
-<!-- STICKY HEADER (JM.COM.VN STYLE + VELOUR PURPLE TONE) -->
-<header class="navbar">
-    <div class="nav-container">
-        <a class="brand-logo" onclick="filterCategory('All')" aria-label="VELOUR DESIGN Trang chủ">
-            <div class="brand-monogram">
-                <svg viewBox="0 0 42 26" width="38" height="24" fill="none" aria-hidden="true">
-                    <path d="M4 4L13 22L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M25 4V21H37" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="35" cy="7" r="2" fill="#9E5FC0"/>
-                </svg>
-                <span class="brand-sub">VELOUR DESIGN</span>
-            </div>
+<!-- TIER 1: CANIFA-STYLE TOP RED PROMO STRIP -->
+<div class="top-promo-strip">
+    <div class="top-promo-inner">
+        <span>ĐỘC QUYỀN WEB · THỜI TRANG ĐA GIỚI TÍNH CHO CẢ GIA ĐÌNH</span>
+        <span class="top-promo-sep">|</span>
+        <span>ĐỔI HÀNG MIỄN PHÍ 30 NGÀY · FREESHIP ĐƠN TỪ 599.000 ₫</span>
+    </div>
+</div>
+
+<!-- TIER 2: WHITE MAIN HEADER (CANIFA LAYOUT: RED SQUARE LOGO + WIDE SEARCH + ACTIONS) -->
+<header class="site-header">
+    <div class="header-main">
+        <a class="canifa-logo" onclick="resetAllFilters()" aria-label="VELOUR Trang chủ">
+            <span class="logo-square">VELOUR</span>
+            <span class="logo-tagline">FOR ALL · AI STYLIST</span>
         </a>
 
-        <nav class="nav-links" aria-label="Danh mục chính">
-            <a class="cat-link active" data-cat="All" onclick="filterCategory('All')">
-                <span class="nav-micro-tag">SALE</span>
-                TRANG CHỦ
-            </a>
-            <a class="cat-link" data-cat="Đầm" onclick="filterCategory('Đầm')">ĐẦM</a>
-            <a class="cat-link" data-cat="Áo" onclick="filterCategory('Áo')">ÁO</a>
-            <a class="cat-link" data-cat="Quần" onclick="filterCategory('Quần')">QUẦN</a>
-            <a class="cat-link" data-cat="Chân váy" onclick="filterCategory('Chân váy')">CHÂN VÁY</a>
-            <a class="cat-link" data-cat="Áo khoác" onclick="filterCategory('Áo khoác')">ÁO KHOÁC</a>
-            <a class="cat-link" data-cat="BST Mới" onclick="filterCategory('BST Mới')">BST MỚI</a>
-            <a class="cat-link cat-sale" data-cat="Ưu đãi" onclick="filterCategory('Ưu đãi')">ƯU ĐÃI</a>
-        </nav>
-
-        <div class="nav-actions">
-            <button class="nav-metric-btn" onclick="filterCategory('Yêu thích')" title="Sản phẩm yêu thích" aria-label="Yêu thích">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.8 6.1 4.8 8.6 4.8C10.2 4.8 11.4 5.7 12 6.8C12.6 5.7 13.8 4.8 15.4 4.8C17.9 4.8 20 6.8 20 9.5C20 15.2 12 20.5 12 20.5Z"/>
+        <div class="header-search-wrap">
+            <input type="text" id="navSearch" placeholder="Tìm kiếm sản phẩm (VD: áo thun nam, đầm nữ, hoodie, quần kaki...)" autocomplete="off" />
+            <button type="button" class="header-search-btn" onclick="triggerSearch()" aria-label="Tìm kiếm">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/><path d="M20 20L16.2 16.2"/>
                 </svg>
-                <span id="wishBadge">0</span>
+            </button>
+        </div>
+
+        <div class="header-actions">
+            <button class="hdr-action-btn" onclick="filterCategory('Yêu thích')" title="Sản phẩm yêu thích">
+                <span class="hdr-icon-wrap">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.8 6.1 4.8 8.6 4.8C10.2 4.8 11.4 5.7 12 6.8C12.6 5.7 13.8 4.8 15.4 4.8C17.9 4.8 20 6.8 20 9.5C20 15.2 12 20.5 12 20.5Z"/>
+                    </svg>
+                    <span class="hdr-badge" id="wishBadge">0</span>
+                </span>
+                <span class="hdr-label">Yêu thích</span>
             </button>
 
-            <button class="nav-metric-btn" onclick="toggleCartDrawer()" title="Giỏ hàng" aria-label="Giỏ hàng">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 8H18L19.2 20H4.8L6 8Z"/>
-                    <path d="M9 8V6.5C9 4.84 10.34 3.5 12 3.5C13.66 3.5 15 4.84 15 6.5V8"/>
-                </svg>
-                <span id="cartBadge">0</span>
+            <button class="hdr-action-btn" onclick="toggleCartDrawer()" title="Giỏ hàng">
+                <span class="hdr-icon-wrap">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8H18L19.2 20H4.8L6 8Z"/>
+                        <path d="M9 8V6.5C9 4.84 10.34 3.5 12 3.5C13.66 3.5 15 4.84 15 6.5V8"/>
+                    </svg>
+                    <span class="hdr-badge hdr-badge-red" id="cartBadge">0</span>
+                </span>
+                <span class="hdr-label">Giỏ hàng</span>
             </button>
 
-            <button class="nav-metric-btn nav-ai-pill" onclick="openChat()" title="Trợ lý phối đồ AI" aria-label="Stylist AI">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <button class="hdr-ai-cta" onclick="openChat()" title="Mở trợ lý phối đồ AI">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z"/>
                 </svg>
                 <span>AI Stylist</span>
             </button>
         </div>
     </div>
+
+    <!-- TIER 3: STICKY DARK SLATE MULTI-GENDER NAV BAR (CANIFA SIGNATURE #2F3540) -->
+    <nav class="gender-nav-bar" aria-label="Danh mục theo giới tính">
+        <div class="gender-nav-inner">
+            <a class="gnav-link active" data-gender="All" onclick="filterGender('All')">TẤT CẢ</a>
+            <a class="gnav-link" data-gender="Nữ" onclick="filterGender('Nữ')">NỮ</a>
+            <a class="gnav-link" data-gender="Nam" onclick="filterGender('Nam')">NAM</a>
+            <a class="gnav-link" data-gender="Bé gái" onclick="filterGender('Bé gái')">BÉ GÁI</a>
+            <a class="gnav-link" data-gender="Bé trai" onclick="filterGender('Bé trai')">BÉ TRAI</a>
+            <a class="gnav-link" data-gender="Unisex" onclick="filterGender('Unisex')">UNISEX</a>
+            <span class="gnav-divider"></span>
+            <a class="gnav-link" data-cat="BST Mới" onclick="filterCategory('BST Mới')">SẢN PHẨM MỚI</a>
+            <a class="gnav-link gnav-sale" data-cat="Ưu đãi" onclick="filterCategory('Ưu đãi')">SIÊU SALE</a>
+        </div>
+    </nav>
 </header>
 
-<!-- SUB-HEADER 3-COLUMN UTILITY STRIP (JM STYLE) -->
-<div class="info-strip">
-    <div class="info-strip-inner">
-        <div class="info-strip-item" onclick="scrollToProducts()">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9L5 4H19L21 9"/><path d="M4 9V20H20V9"/><path d="M9 20V14H15V20"/>
-            </svg>
-            <span>Hệ thống cửa hàng</span>
-        </div>
-        <div class="info-strip-item" onclick="copyPromoCode()">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 7H15V17H3V7Z"/><path d="M15 10H19L21 13V17H15V10Z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>
-            </svg>
-            <span>Miễn phí vận chuyển đơn từ 499K</span>
-        </div>
-        <div class="info-strip-item" onclick="openChat()">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z"/>
-                <path d="M19 15L19.8 17.2L22 18L19.8 18.8L19 21L18.2 18.8L16 18L18.2 17.2L19 15Z"/>
-            </svg>
-            <span>Tư vấn phối đồ AI miễn phí 24/7</span>
-        </div>
-    </div>
-</div>
-
-<!-- FULL-WIDTH DREAMY HERO BANNER (JM STYLE + LAVENDER PURPLE) -->
-<section class="hero-banner">
-    <img class="hero-bg-img" src="/images/hero_banner.jpg" alt="Bộ sưu tập Giấc mơ dịu dàng - VELOUR DESIGN" />
-    <div class="hero-overlay-grad"></div>
-
-    <div class="hero-inner">
-        <div class="hero-copy">
-            <div class="hero-season">VELOUR DESIGN · XUÂN HÈ 2026</div>
-            <h1 class="hero-script-title">Giấc mơ dịu dàng</h1>
-            <p class="hero-lead">Bộ sưu tập thiết kế tông tím lavender thanh nhã cùng trợ lý AI Stylist gợi ý phối đồ theo dáng người.</p>
-            <div class="hero-btn-row">
-                <button class="btn-jm-pill" onclick="scrollToProducts()">
-                    <span>XEM THÊM</span>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12H19M13 6L19 12L13 18"/>
-                    </svg>
-                </button>
-                <button class="btn-jm-ai" onclick="openChat()">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z"/>
-                    </svg>
-                    <span>HỎI AI PHỐI ĐỒ</span>
-                </button>
+<!-- FULL-BLEED CANIFA-STYLE CAMPAIGN HERO BANNER -->
+<section class="canifa-hero">
+    <div class="canifa-hero-inner">
+        <div class="hero-left">
+            <div class="hero-eyebrow">BỘ SƯU TẬP ĐA GIỚI TÍNH · THU ĐÔNG 2026</div>
+            <h1 class="hero-headline">THỜI TRANG CHO<br />MỌI NGƯỜI</h1>
+            <p class="hero-desc">
+                Thiết kế ứng dụng hiện đại lấy cảm hứng từ Canifa dành cho <strong>Nữ · Nam · Bé gái · Bé trai · Unisex</strong> — kết hợp trợ lý <strong>AI Stylist</strong> gợi ý chuẩn dáng người &amp; ngân sách.
+            </p>
+            <div class="hero-cta-row">
+                <button class="btn-canifa-white" onclick="scrollToProducts()">MUA NGAY →</button>
+                <button class="btn-canifa-outline" onclick="openChat()">✨ HỎI AI PHỐI ĐỒ</button>
             </div>
         </div>
-    </div>
 
-    <!-- FLOATING SEARCH BAR AT BOTTOM OF HERO (JM SIGNATURE) -->
-    <div class="hero-search-wrap">
-        <div class="hero-search-bar">
-            <input type="text" id="navSearch" placeholder="Bạn muốn tìm sản phẩm gì ? (VD: đầm voan, cardigan, chân váy...)" />
-            <button class="hero-search-btn" onclick="triggerSearch()">Tìm kiếm ngay</button>
+        <div class="hero-right-cards">
+            <button class="hero-gender-card" onclick="filterGender('Nữ')">
+                <span class="hgc-tag">NỮ</span>
+                <strong>Thanh lịch &amp; Trẻ trung</strong>
+                <span class="hgc-link">Khám phá →</span>
+            </button>
+            <button class="hero-gender-card" onclick="filterGender('Nam')">
+                <span class="hgc-tag">NAM</span>
+                <strong>Tối giản &amp; Lịch lãm</strong>
+                <span class="hgc-link">Khám phá →</span>
+            </button>
+            <button class="hero-gender-card" onclick="filterGender('Unisex')">
+                <span class="hgc-tag">UNISEX</span>
+                <strong>Form rộng &amp; Năng động</strong>
+                <span class="hgc-link">Khám phá →</span>
+            </button>
+            <button class="hero-gender-card" onclick="filterGender('Bé gái')">
+                <span class="hgc-tag">TRẺ EM</span>
+                <strong>Êm ái &amp; An toàn da bé</strong>
+                <span class="hgc-link">Khám phá →</span>
+            </button>
         </div>
     </div>
 </section>
 
-<!-- DASHED-CIRCLE GARMENT CATEGORY ICONS (JM SIGNATURE — 100% VECTOR SVG) -->
-<section class="circle-cats-section">
-    <div class="circle-cats-grid">
-        <button class="circle-cat-item" data-cat="Đầm" onclick="filterCategory('Đầm')">
-            <span class="circle-ring">
-                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 9L21 13H27L30 9L34 13L30 19L36 39H12L18 19L14 13L18 9Z"/>
-                    <path d="M18 19H30"/><path d="M24 19V39"/>
-                </svg>
-            </span>
-            <span class="circle-cat-label">ĐẦM</span>
-        </button>
-
-        <button class="circle-cat-item" data-cat="Áo" onclick="filterCategory('Áo')">
-            <span class="circle-ring">
-                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 10L24 14L32 10L39 16L35 23L31 20V38H17V20L13 23L9 16L16 10Z"/>
-                    <path d="M24 14V38"/>
-                </svg>
-            </span>
-            <span class="circle-cat-label">ÁO</span>
-        </button>
-
-        <button class="circle-cat-item" data-cat="Quần" onclick="filterCategory('Quần')">
-            <span class="circle-ring">
-                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 10H33L35 39H26L24 22L22 39H13L15 10Z"/>
-                    <path d="M15 15H33"/>
-                </svg>
-            </span>
-            <span class="circle-cat-label">QUẦN</span>
-        </button>
-
-        <button class="circle-cat-item" data-cat="Chân váy" onclick="filterCategory('Chân váy')">
-            <span class="circle-ring">
-                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 12H32L37 37H11L16 12Z"/>
-                    <path d="M16 16H32"/><path d="M20 16L18 37"/><path d="M28 16L30 37"/>
-                </svg>
-            </span>
-            <span class="circle-cat-label">CHÂN VÁY</span>
-        </button>
-
-        <button class="circle-cat-item" data-cat="Áo khoác" onclick="filterCategory('Áo khoác')">
-            <span class="circle-ring">
-                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 10L24 17L32 10L39 17L36 38H12L9 17L16 10Z"/>
-                    <path d="M24 17V38"/><circle cx="21" cy="24" r="1"/><circle cx="21" cy="30" r="1"/>
-                </svg>
-            </span>
-            <span class="circle-cat-label">ÁO KHOÁC</span>
-        </button>
-
-        <button class="circle-cat-item" data-cat="Ưu đãi" onclick="filterCategory('Ưu đãi')">
-            <span class="circle-ring circle-ring-sale">
-                <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 24L24 11H36V23L23 36L11 24Z"/>
-                    <circle cx="30" cy="17" r="2"/>
-                </svg>
-            </span>
-            <span class="circle-cat-label">ƯU ĐÃI</span>
-        </button>
+<!-- CANIFA SIGNATURE: ƯU ĐÃI NỔI BẬT (VOUCHER STRIP) -->
+<section class="section-wrap voucher-section">
+    <div class="section-head-left">
+        <h2 class="section-title-bold">ƯU ĐÃI NỔI BẬT</h2>
+    </div>
+    <div class="voucher-grid">
+        <div class="voucher-card">
+            <div class="voucher-info">
+                <div class="voucher-title">Giảm 50.000 ₫</div>
+                <div class="voucher-sub">Áp dụng cho đơn hàng từ 599.000 ₫</div>
+                <div class="voucher-code-meta">Mã: <strong>CANIFA50</strong></div>
+            </div>
+            <button class="btn-voucher-use" onclick="copyPromoCode('CANIFA50', 'Giảm 50K đơn từ 599K')">Dùng mã</button>
+        </div>
+        <div class="voucher-card">
+            <div class="voucher-info">
+                <div class="voucher-title">Giảm 15% đơn đầu</div>
+                <div class="voucher-sub">Cho toàn bộ sản phẩm Nữ, Nam &amp; Unisex</div>
+                <div class="voucher-code-meta">Mã: <strong>VELOUR15</strong></div>
+            </div>
+            <button class="btn-voucher-use" onclick="copyPromoCode('VELOUR15', 'Giảm 15% đơn hàng đầu tiên')">Dùng mã</button>
+        </div>
+        <div class="voucher-card">
+            <div class="voucher-info">
+                <div class="voucher-title">Freeship toàn quốc</div>
+                <div class="voucher-sub">Miễn phí vận chuyển + Đổi trả 30 ngày</div>
+                <div class="voucher-code-meta">Mã: <strong>FREESHIP</strong></div>
+            </div>
+            <button class="btn-voucher-use" onclick="copyPromoCode('FREESHIP', 'Miễn phí vận chuyển toàn quốc')">Dùng mã</button>
+        </div>
     </div>
 </section>
 
-<!-- PRODUCTS SHOWCASE (JM CENTERED TITLE + 4-COL PORTRAIT STUDIO CARDS) -->
+<!-- PRODUCTS SHOWCASE (CANIFA GENDER TABS + CATEGORY CHIPS + 4-COL 3:4 STUDIO GRID) -->
 <section class="section-wrap" id="productsSection">
-    <div class="section-head-center">
-        <h2 class="section-title-center" id="productSectionTitle">SẢN PHẨM BÁN CHẠY</h2>
-        <div class="section-sub-row">
-            <span id="productCountLabel">@Model.Products.Count thiết kế</span>
-            <span>·</span>
-            <button class="link-quiet" onclick="filterCategory('All')">Xem tất cả</button>
+    <div class="catalog-header">
+        <div>
+            <h2 class="section-title-bold" id="productSectionTitle">SẢN PHẨM MỚI &amp; BÁN CHẠY</h2>
+            <div class="catalog-count-row">
+                <span id="productCountLabel">@Model.Products.Count sản phẩm</span>
+                <span>·</span>
+                <button class="link-reset" onclick="resetAllFilters()">Xem tất cả</button>
+            </div>
         </div>
+
+        <!-- CANIFA GENDER FILTER TABS -->
+        <div class="gender-pill-tabs" role="tablist" aria-label="Lọc theo đối tượng">
+            <button class="gtab-btn active" data-gender="All" onclick="filterGender('All')">TẤT CẢ</button>
+            <button class="gtab-btn" data-gender="Nữ" onclick="filterGender('Nữ')">NỮ</button>
+            <button class="gtab-btn" data-gender="Nam" onclick="filterGender('Nam')">NAM</button>
+            <button class="gtab-btn" data-gender="Bé gái" onclick="filterGender('Bé gái')">BÉ GÁI</button>
+            <button class="gtab-btn" data-gender="Bé trai" onclick="filterGender('Bé trai')">BÉ TRAI</button>
+            <button class="gtab-btn" data-gender="Unisex" onclick="filterGender('Unisex')">UNISEX</button>
+        </div>
+    </div>
+
+    <!-- SECONDARY CATEGORY CHIPS -->
+    <div class="cat-chip-row">
+        <button class="cat-chip active" data-cat="All" onclick="filterCategory('All')">Tất cả loại đồ</button>
+        <button class="cat-chip" data-cat="Áo" onclick="filterCategory('Áo')">Áo thun / Sơ mi / Polo</button>
+        <button class="cat-chip" data-cat="Quần" onclick="filterCategory('Quần')">Quần dài &amp; Jeans</button>
+        <button class="cat-chip" data-cat="Đầm" onclick="filterCategory('Đầm')">Đầm</button>
+        <button class="cat-chip" data-cat="Chân váy" onclick="filterCategory('Chân váy')">Chân váy</button>
+        <button class="cat-chip" data-cat="Áo khoác" onclick="filterCategory('Áo khoác')">Áo khoác &amp; Cardigan</button>
+        <button class="cat-chip cat-chip-sale" data-cat="Ưu đãi" onclick="filterCategory('Ưu đãi')">Giá tốt dưới 350K</button>
     </div>
 
     <div class="products-grid" id="productsGrid">
         @foreach (var p in Model.Products)
         {
-            var badgeText = p.Price < 350000 ? "-15%" : (p.Id <= 4 ? "-5%" : "MỚI");
-            var badgeClass = badgeText == "MỚI" ? "jm-badge badge-new" : "jm-badge badge-sale";
+            var isSale = p.Price < 350000;
+            var origPrice = isSale ? (int)(Math.Ceiling(p.Price / 0.85 / 1000.0) * 1000) : 0;
             <article class="product-card">
                 <div class="product-thumb" onclick="showProductModal(@p.Id)">
                     <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" />
-                    <span class="@badgeClass">@badgeText</span>
+                    @if (isSale)
+                    {
+                        <span class="canifa-badge badge-sale">-15%</span>
+                    }
+                    else if (p.Id <= 6)
+                    {
+                        <span class="canifa-badge badge-new">MỚI</span>
+                    }
 
-                    <div class="product-quick-bar" onclick="event.stopPropagation()">
-                        <button class="btn-quick-cart" id="btn-cart-@p.Id" onclick="addToCart(@p.Id)">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                                <path d="M12 5V19M5 12H19"/>
+                    <div class="card-fab-stack" onclick="event.stopPropagation()">
+                        <button class="card-circle-btn" id="btn-cart-@p.Id" onclick="addToCart(@p.Id)" title="Thêm nhanh vào giỏ">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 8H18L19.2 20H4.8L6 8Z"/><path d="M9 8V6.5C9 4.84 10.34 3.5 12 3.5C13.66 3.5 15 4.84 15 6.5V8"/>
                             </svg>
-                            <span>Thêm giỏ</span>
                         </button>
-                        <button class="btn-quick-ai" onclick="askAiAboutProduct(@p.Id)" title="Hỏi AI cách phối mẫu này">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <button class="card-circle-btn card-circle-ai" onclick="askAiAboutProduct(@p.Id)" title="Hỏi AI phối mẫu này">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z"/>
                             </svg>
-                            <span>Phối đồ AI</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="product-info">
+                    <div class="swatch-meta-row">
+                        <div class="swatch-dots" title="Màu: @p.Color">
+                            <span class="swatch-dot active" style="background: @p.ThumbColor;"></span>
+                            <span class="swatch-label">@p.Color</span>
+                        </div>
+                        <span class="gender-mini-tag">@p.Gender</span>
+                    </div>
+
                     <div class="product-title-row">
                         <h3 class="product-name" onclick="showProductModal(@p.Id)" title="@p.Name">@p.Name</h3>
                         <button class="wish-inline-btn @(p.IsWishlisted ? "active" : "")" onclick="toggleWishlist(@p.Id)" aria-label="Yêu thích">
@@ -230,9 +232,21 @@
                             </svg>
                         </button>
                     </div>
-                    <div class="product-meta-row">
-                        <span class="product-price">@p.FormattedPrice</span>
-                        <span class="product-cat-pill">@p.Category</span>
+
+                    <div class="price-row">
+                        <span class="product-price @(isSale ? "price-sale" : "")">@p.FormattedPrice</span>
+                        @if (isSale)
+                        {
+                            <span class="price-orig">@($"{origPrice:N0} ₫")</span>
+                        }
+                    </div>
+
+                    <div class="tag-pill-row">
+                        <span class="blush-tag">Freeship</span>
+                        @if (!string.IsNullOrWhiteSpace(p.Size))
+                        {
+                            <span class="size-mini-tag">Size @p.Size</span>
+                        }
                     </div>
                 </div>
             </article>
@@ -240,52 +254,40 @@
     </div>
 </section>
 
-<!-- PROMO BANNER -->
-<section class="section-wrap">
-    <div class="promo-banner" onclick="copyPromoCode()">
-        <div class="promo-left">
-            <span class="promo-kicker">ĐẶC QUYỀN THÀNH VIÊN VELOUR</span>
-            <h3 class="promo-title">Giảm ngay 15% cho đơn hàng đầu tiên</h3>
-            <p class="promo-sub">Áp dụng cho toàn bộ bộ sưu tập thiết kế mới và miễn phí tư vấn phối đồ cùng Velour AI Stylist.</p>
-        </div>
-        <div class="promo-right">
-            <div class="promo-code-box">
-                <span>MÃ ƯU ĐÃI</span>
-                <strong>VELOUR15</strong>
-            </div>
-            <span class="promo-hint">Nhấn để sao chép mã</span>
-        </div>
-    </div>
-</section>
-
-<!-- FOOTER -->
+<!-- FOOTER (CANIFA CLEAN RETAIL STYLE) -->
 <footer class="site-footer">
     <div class="footer-grid">
         <div>
-            <div class="footer-brand">VELOUR DESIGN</div>
-            <p class="footer-desc">Thương hiệu thời trang thiết kế thanh lịch kết hợp trợ lý phối đồ AI chạy cục bộ bằng ASP.NET Core (.NET 9) và Ollama.</p>
+            <div class="footer-logo-row">
+                <span class="logo-square logo-square-sm">VELOUR</span>
+                <span class="footer-brand-text">THỜI TRANG ĐA GIỚI TÍNH</span>
+            </div>
+            <p class="footer-desc">
+                Cửa hàng thời trang ứng dụng cho cả gia đình (Nữ, Nam, Bé gái, Bé trai, Unisex) lấy cảm hứng từ Canifa, tích hợp trợ lý AI Stylist trên nền tảng ASP.NET Core .NET 10.
+            </p>
         </div>
         <div>
-            <div class="footer-col-title">Danh mục</div>
-            <a onclick="filterCategory('Đầm')">Đầm thiết kế</a>
-            <a onclick="filterCategory('Áo')">Áo kiểu nữ tính</a>
-            <a onclick="filterCategory('Chân váy')">Chân váy midi</a>
-            <a onclick="filterCategory('Áo khoác')">Áo khoác & Cardigan</a>
+            <div class="footer-col-title">Đối tượng</div>
+            <a onclick="filterGender('Nữ')">Thời trang Nữ</a>
+            <a onclick="filterGender('Nam')">Thời trang Nam</a>
+            <a onclick="filterGender('Bé gái')">Bé gái &amp; Bé trai</a>
+            <a onclick="filterGender('Unisex')">Đồ Unisex / Gia đình</a>
         </div>
         <div>
             <div class="footer-col-title">Hỗ trợ khách hàng</div>
-            <a onclick="openChat()">Tư vấn phối đồ AI</a>
-            <a onclick="copyPromoCode()">Mã ưu đãi VELOUR15</a>
+            <a onclick="openChat()">Tư vấn phối đồ AI 24/7</a>
+            <a onclick="copyPromoCode('CANIFA50', 'Giảm 50K đơn từ 599K')">Mã ưu đãi CANIFA50</a>
             <a onclick="toggleCartDrawer()">Kiểm tra giỏ hàng</a>
         </div>
         <div>
             <div class="footer-col-title">Đồ án 1 — Nhóm 9</div>
-            <span>Lớp 75DCTT26</span>
-            <span>ASP.NET Core .NET 9 · Ollama Qwen2.5 3B</span>
+            <span>Lớp 75DCTT26 · Đại học Công nghệ GTVT</span>
+            <span>ASP.NET Core .NET 10 · SQL Server</span>
+            <span>Gemini 3.6 Flash · Ollama Fallback</span>
         </div>
     </div>
     <div class="footer-bottom">
-        <span>© 2026 VELOUR DESIGN. Thời trang thiết kế & Trợ lý phối đồ AI.</span>
+        <span>© 2026 VELOUR FOR ALL · Thiết kế cảm hứng Canifa &amp; AI Stylist.</span>
     </div>
 </footer>
 
@@ -293,7 +295,7 @@
 <div class="modal-backdrop" id="productModalBackdrop" onclick="closeProductModal()"></div>
 <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmName">
     <button class="modal-close-btn" onclick="closeProductModal()" aria-label="Đóng">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M6 6L18 18M18 6L6 18"/>
         </svg>
     </button>
@@ -313,12 +315,13 @@
                     <button type="button" class="size-pill active" onclick="selectSize(this)">S</button>
                     <button type="button" class="size-pill" onclick="selectSize(this)">M</button>
                     <button type="button" class="size-pill" onclick="selectSize(this)">L</button>
+                    <button type="button" class="size-pill" onclick="selectSize(this)">XL</button>
                 </div>
             </div>
 
             <div class="pm-actions">
-                <button class="btn-primary-velour" id="pmAddCartBtn">THÊM VÀO GIỎ HÀNG</button>
-                <button class="btn-secondary-velour" id="pmAskAiBtn">HỎI AI CÁCH PHỐI MẪU NÀY</button>
+                <button class="btn-primary-canifa" id="pmAddCartBtn">THÊM VÀO GIỎ HÀNG</button>
+                <button class="btn-secondary-canifa" id="pmAskAiBtn">HỎI AI CÁCH PHỐI MẪU NÀY</button>
             </div>
         </div>
     </div>
@@ -329,13 +332,13 @@
 <aside class="cart-drawer" id="cartDrawer" aria-label="Giỏ hàng">
     <div class="cart-header">
         <div class="cart-title-wrap">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 8H18L19.2 20H4.8L6 8Z"/><path d="M9 8V6.5C9 4.84 10.34 3.5 12 3.5C13.66 3.5 15 4.84 15 6.5V8"/>
             </svg>
             <h3>Giỏ hàng</h3>
         </div>
         <button class="btn-close-drawer" onclick="toggleCartDrawer()" aria-label="Đóng giỏ hàng">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                 <path d="M6 6L18 18M18 6L6 18"/>
             </svg>
         </button>
@@ -356,29 +359,28 @@
         <div class="chat-header">
             <div class="bot-info">
                 <div class="bot-avatar" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z"/>
-                        <path d="M19 15L19.8 17.2L22 18L19.8 18.8L19 21L18.2 18.8L16 18L18.2 17.2L19 15Z"/>
                     </svg>
                 </div>
                 <div>
-                    <div class="bot-title">Velour AI Stylist</div>
-                    <div class="bot-status"><span class="status-dot"></span>Trực tuyến · Tư vấn phối đồ</div>
+                    <div class="bot-title">VELOUR AI Stylist</div>
+                    <div class="bot-status"><span class="status-dot"></span>Tư vấn đa giới tính · Trực tuyến</div>
                 </div>
             </div>
             <div class="chat-ctrls">
                 <button class="chat-ctrl-btn" title="Làm mới hội thoại" onclick="resetChatHistory()" aria-label="Làm mới hội thoại">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 12A8 8 0 0 1 18.5 7.5M20 12A8 8 0 0 1 5.5 16.5"/><path d="M18.5 3.5V7.5H14.5"/>
                     </svg>
                 </button>
                 <button class="chat-ctrl-btn" id="btnExpandChat" title="Phóng to / Thu nhỏ" onclick="toggleExpandChat()" aria-label="Phóng to">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M15 3H21V9M9 21H3V15M21 3L14 10M3 21L10 14"/>
                     </svg>
                 </button>
                 <button class="chat-ctrl-btn" title="Đóng" onclick="toggleChat()" aria-label="Đóng khung chat">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                         <path d="M6 6L18 18M18 6L6 18"/>
                     </svg>
                 </button>
@@ -388,39 +390,38 @@
         <div class="chat-messages" id="chatMessages">
             <div class="msg-row bot">
                 <div class="msg-bubble">
-                    Xin chào bạn! Mình là <strong>Velour AI Stylist</strong>.<br>
-                    Hãy cho mình biết dịp mặc, phong cách hoặc mức giá mong muốn — mình sẽ gợi ý mẫu trang phục và cách phối phù hợp nhất từ bộ sưu tập của VELOUR nhé!
+                    Xin chào bạn! Mình là <strong>VELOUR AI Stylist</strong>.<br>
+                    Shop có đầy đủ thời trang <strong>Nữ, Nam, Bé gái, Bé trai &amp; Unisex</strong>. Hãy cho mình biết bạn tìm đồ cho ai, dáng người hoặc ngân sách nhé!
                 </div>
             </div>
         </div>
 
         <div class="chat-quick-prompts" id="chatQuickPrompts" aria-label="Gợi ý câu hỏi nhanh">
-            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Áo trắng dưới 250k')">Áo trắng dưới 250k</button>
-            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Phối đồ đi chơi')">Phối đồ đi chơi</button>
-            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Váy đi tiệc size M')">Váy đi tiệc size M</button>
-            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Áo khoác cardigan')">Áo khoác cardigan</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Áo thun unisex dưới 250k')">Áo thun unisex &lt; 250k</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Mình hơi béo nên mặc gì đi chơi?')">Dáng đầy đặn mặc gì?</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Phối đồ nam đi làm lịch sự')">Đồ nam đi làm</button>
+            <button type="button" class="quick-prompt-btn" onclick="sendQuickPrompt('Áo khoác mặc trời lạnh')">Áo khoác thu đông</button>
         </div>
 
         <div class="chat-typing" id="chatTyping">
-            Velour AI đang chọn gợi ý phối đồ cho bạn...
+            AI Stylist đang chọn gợi ý phù hợp cho bạn...
         </div>
 
         <div class="chat-input-area">
             <input type="text" id="chatInput" placeholder="Nhập câu hỏi tư vấn phối đồ..." autocomplete="off" />
             <button type="button" class="btn-send-chat" id="btnSendChat" onclick="sendChatMessage()" aria-label="Gửi tin nhắn">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 3L10 14M21 3L14.5 21L10 14L3 9.5L21 3Z"/>
                 </svg>
             </button>
         </div>
     </div>
 
-    <button class="chat-bubble-btn" onclick="toggleChat()" title="Trợ lý phối đồ Velour AI" aria-label="Mở trợ lý phối đồ AI">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <button class="chat-bubble-btn" onclick="toggleChat()" title="Trợ lý phối đồ AI" aria-label="Mở trợ lý phối đồ AI">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z"/>
-            <path d="M19 15L19.8 17.2L22 18L19.8 18.8L19 21L18.2 18.8L16 18L18.2 17.2L19 15Z"/>
         </svg>
-        <span class="chat-fab-label">Stylist AI</span>
+        <span class="chat-fab-label">AI Stylist</span>
     </button>
 </div>
 

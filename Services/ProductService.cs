@@ -176,6 +176,11 @@ public class ProductService
                 Color         = rd.IsDBNull(rd.GetOrdinal("Color")) ? "" : rd.GetString(rd.GetOrdinal("Color")),
                 Description   = rd.IsDBNull(rd.GetOrdinal("Description")) ? "" : rd.GetString(rd.GetOrdinal("Description")),
                 ImageFileName = ResolveImageFileName(rawImg, id),
+                Gender        = InferGender(
+                    rd.GetString(rd.GetOrdinal("Name")),
+                    rd.GetString(rd.GetOrdinal("Category")),
+                    rd.IsDBNull(rd.GetOrdinal("Description")) ? "" : rd.GetString(rd.GetOrdinal("Description")),
+                    TryGetStringColumn(rd, "Gender"))
             });
         }
         return list;
@@ -186,9 +191,39 @@ public class ProductService
         if (!string.IsNullOrWhiteSpace(rawImg)
             && !rawImg.Contains("example.com", StringComparison.OrdinalIgnoreCase))
         {
-            return Path.GetFileName(rawImg);
+            string trimmed = rawImg.Trim();
+            if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("/"))
+            {
+                return trimmed;
+            }
+            return Path.GetFileName(trimmed);
         }
         return $"prod_{((Math.Max(id, 1) - 1) % 8) + 1}.jpg";
+    }
+
+    private static string? TryGetStringColumn(SqlDataReader rd, string colName)
+    {
+        for (int i = 0; i < rd.FieldCount; i++)
+        {
+            if (string.Equals(rd.GetName(i), colName, StringComparison.OrdinalIgnoreCase))
+                return rd.IsDBNull(i) ? null : rd.GetString(i);
+        }
+        return null;
+    }
+
+    private static string InferGender(string name, string category, string desc, string? explicitGender = null)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitGender)) return explicitGender.Trim();
+        string text = $"{name} {category} {desc}".ToLowerInvariant();
+        if (text.Contains("bé gái") || text.Contains("be gai")) return "Bé gái";
+        if (text.Contains("bé trai") || text.Contains("be trai")) return "Bé trai";
+        if (text.Contains("trẻ em") || text.Contains("tre em") || text.Contains("kids")) return "Bé gái";
+        if (text.Contains("nam") && !text.Contains("nữ")) return "Nam";
+        if (text.Contains("đầm") || text.Contains("váy") || text.Contains("vay") || text.Contains("nữ") || text.Contains("croptop")) return "Nữ";
+        if (text.Contains("polo") || text.Contains("kaki") || text.Contains("sơ mi") || text.Contains("hoodie") || text.Contains("jeans") || text.Contains("thun")) return "Unisex";
+        return "Unisex";
     }
 
     private List<Product> LoadFallbackFromCsv()
@@ -215,6 +250,7 @@ public class ProductService
                 Color         = cols[5],
                 Description   = cols[6],
                 ImageFileName = ResolveImageFileName(cols[7], id),
+                Gender        = InferGender(cols[1], cols[2], cols[6], cols.Count > 8 ? cols[8] : null)
             });
         }
         return list;

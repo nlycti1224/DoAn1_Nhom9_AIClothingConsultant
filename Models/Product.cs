@@ -13,9 +13,16 @@ namespace AIClothingConsultant.Web.Models
         public bool IsWishlisted { get; set; } = false;
         public string Size  { get; set; } = "";
         public string Color { get; set; } = "";
+        public string Gender { get; set; } = "Unisex";
 
         public string FormattedPrice => $"{Price:N0} ₫";
-        public string ImageUrl => string.IsNullOrEmpty(ImageFileName) ? "" : $"/images/{ImageFileName}";
+        public string ImageUrl => string.IsNullOrEmpty(ImageFileName)
+            ? ""
+            : (ImageFileName.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+               || ImageFileName.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+               || ImageFileName.StartsWith("/")
+                ? ImageFileName
+                : $"/images/{ImageFileName}");
     }
 
     public class CartItem
