@@ -966,23 +966,34 @@ button, input { font-family: inherit; }
 .chat-typing { display: none; padding: 6px 14px; font-size: 0.76rem; color: var(--ink-muted); background: #fff; }
 .chat-input-area {
     display: flex;
+    align-items: flex-end;
     gap: 8px;
     padding: 10px 12px;
     border-top: 1px solid var(--border);
     background: #fff;
 }
+.chat-input-area textarea,
 .chat-input-area input {
     flex: 1;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: 18px;
     padding: 9px 14px;
+    font-family: inherit;
     font-size: 0.85rem;
+    line-height: 1.4;
     outline: none;
+    resize: none;
+    min-height: 38px;
+    max-height: 110px;
+    overflow-y: auto;
+    box-sizing: border-box;
 }
+.chat-input-area textarea:focus,
 .chat-input-area input:focus { border-color: var(--slate-dark); }
 .btn-send-chat {
     width: 38px;
     height: 38px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: none;
     background: var(--canifa-red);

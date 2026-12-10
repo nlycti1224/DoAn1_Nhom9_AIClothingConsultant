@@ -62,11 +62,12 @@ function initEventListeners() {
     const chatInput = document.getElementById('chatInput');
     if (chatInput) {
         chatInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
                 e.preventDefault();
                 sendChatMessage();
             }
         });
+        chatInput.addEventListener('input', () => autoResizeChatInput(chatInput));
     }
 
     document.addEventListener('keydown', (e) => {
@@ -479,6 +480,12 @@ function sendQuickPrompt(promptText) {
     sendChatMessage();
 }
 
+function autoResizeChatInput(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
 function setChatControlsDisabled(disabled) {
     const input = document.getElementById('chatInput');
     const sendBtn = document.getElementById('btnSendChat');
@@ -500,6 +507,7 @@ async function sendChatMessage() {
     isChatSending = true;
     appendMessage('user', message);
     input.value = '';
+    autoResizeChatInput(input);
     setChatControlsDisabled(true);
 
     const typing = document.getElementById('chatTyping');
