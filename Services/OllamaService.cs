@@ -371,24 +371,52 @@ namespace AIClothingConsultant.Web.Services
                 }
             };
 
-            string url = $"https://generativelanguage.googleapis.com/v1beta/models/{_geminiModel}:generateContent?key={Uri.EscapeDataString(_geminiApiKey!)}";
-            using var req = new HttpRequestMessage(HttpMethod.Post, url);
-            req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            string jsonPayload = JsonSerializer.Serialize(payload);
+            var candidateModels = new[] { _geminiModel, "gemini-3.8-flash", "gemini-flash-latest" }
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cts.CancelAfter(TimeSpan.FromSeconds(_cloudTimeoutSec));
+            Exception? lastEx = null;
+            foreach (string modelName in candidateModels)
+            {
+                string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent?key={Uri.EscapeDataString(_geminiApiKey!)}";
+                using var req = new HttpRequestMessage(HttpMethod.Post, url);
+                req.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
-            using var resp = await _httpClient.SendAsync(req, cts.Token);
-            resp.EnsureSuccessStatusCode();
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                cts.CancelAfter(TimeSpan.FromSeconds(_cloudTimeoutSec));
 
-            string body = await resp.Content.ReadAsStringAsync(cts.Token);
-            using var doc = JsonDocument.Parse(body);
-            return doc.RootElement
-                .GetProperty("candidates")[0]
-                .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
-                .GetString() ?? "";
+                using var resp = await _httpClient.SendAsync(req, cts.Token);
+                if (resp.IsSuccessStatusCode)
+                {
+                    string body = await resp.Content.ReadAsStringAsync(cts.Token);
+                    using var doc = JsonDocument.Parse(body);
+                    string text = doc.RootElement
+                        .GetProperty("candidates")[0]
+                        .GetProperty("content")
+                        .GetProperty("parts")[0]
+                        .GetProperty("text")
+                        .GetString() ?? "";
+                    if (!string.Equals(modelName, _geminiModel, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogInformation("[Velour AI] Gemini fallback succeeded using {Model}", modelName);
+                    }
+                    return text;
+                }
+
+                int code = (int)resp.StatusCode;
+                string errSnippet = await resp.Content.ReadAsStringAsync(cts.Token);
+                if (errSnippet.Length > 240) errSnippet = errSnippet[..240];
+                _logger.LogWarning("[Velour AI] Gemini model {Model} returned HTTP {Code}: {Body}", modelName, code, errSnippet);
+                lastEx = new HttpRequestException($"Gemini {modelName} returned HTTP {code} ({resp.StatusCode})");
+
+                // Chỉ thử model dự phòng nếu quá tải (503), hết lượt (429) hoặc không có model (404)
+                if (code != 503 && code != 429 && code != 404)
+                    break;
+            }
+
+            throw lastEx ?? new HttpRequestException("All Gemini candidate models failed.");
         }
 
         private async Task<string> CallOllamaLocalAsync(
