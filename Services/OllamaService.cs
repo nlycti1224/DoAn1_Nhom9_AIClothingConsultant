@@ -372,20 +372,49 @@ namespace AIClothingConsultant.Web.Services
             };
 
             string jsonPayload = JsonSerializer.Serialize(payload);
-            var candidateModels = new[] { _geminiModel, "gemini-3.8-flash", "gemini-flash-lite-latest", "gemini-3.5-flash-lite" }
+            var candidateModels = new[]
+                {
+                    _geminiModel,               // 1. Cao nhất: gemini-4-hydrogen
+                    "gemini-3.8-flash",         // 2. Flash 3.8 ổn định
+                    "gemini-3.7-flash",         // 3. Flash 3.7
+                    "gemini-3.6-flash",         // 4. Flash 3.6
+                    "gemini-3.5-flash",         // 5. Flash 3.5
+                    "gemini-flash-latest",      // 6. Alias Flash mới nhất
+                    "gemini-3-flash-preview",   // 7. Flash 3 Preview
+                    "gemini-flash-lite-latest", // 8. Alias Flash-Lite mới nhất (siêu ổn định)
+                    "gemini-3.5-flash-lite",    // 9. Flash-Lite 3.5
+                    "gemini-3.1-flash-lite",    // 10. Flash-Lite 3.1
+                    "gemini-2.5-flash-lite",    // 11. Flash-Lite 2.5
+                    "gemma-4-31b-it",           // 12. Gemma 4 31B (dự phòng Cloud cuối)
+                    "gemma-4-26b-a4b-it"        // 13. Gemma 4 26B MoE
+                }
                 .Where(m => !string.IsNullOrWhiteSpace(m))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             Exception? lastEx = null;
-            int perModelTimeout = Math.Min(_cloudTimeoutSec, 12);
+            int perModelTimeout = Math.Min(_cloudTimeoutSec, 8);
             foreach (string modelName in candidateModels)
             {
                 try
                 {
+                    string bodyToSend = jsonPayload;
+                    if (modelName.StartsWith("gemma-", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var gemmaContents = new List<object>
+                        {
+                            new { role = "user", parts = new[] { new { text = $"[HƯỚNG DẪN HỆ THỐNG]\n{systemPrompt}\n\n[KHÁCH HÀNG HỎI]\n{userMessage}" } } }
+                        };
+                        bodyToSend = JsonSerializer.Serialize(new
+                        {
+                            contents = gemmaContents,
+                            generationConfig = new { temperature = 0.35, maxOutputTokens = 450 }
+                        });
+                    }
+
                     string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent?key={Uri.EscapeDataString(_geminiApiKey!)}";
                     using var req = new HttpRequestMessage(HttpMethod.Post, url);
-                    req.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+                    req.Content = new StringContent(bodyToSend, Encoding.UTF8, "application/json");
 
                     using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                     cts.CancelAfter(TimeSpan.FromSeconds(perModelTimeout));
@@ -414,7 +443,7 @@ namespace AIClothingConsultant.Web.Services
                     _logger.LogWarning("[Velour AI] Gemini model {Model} returned HTTP {Code}: {Body}", modelName, code, errSnippet);
                     lastEx = new HttpRequestException($"Gemini {modelName} returned HTTP {code} ({resp.StatusCode})");
 
-                    if (code != 503 && code != 429 && code != 404)
+                    if (code != 503 && code != 429 && code != 404 && code != 500)
                         break;
                 }
                 catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
