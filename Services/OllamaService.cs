@@ -70,7 +70,7 @@ namespace AIClothingConsultant.Web.Services
             _groqApiKey = NullIfEmpty(configuration["Llm:GroqApiKey"] ?? Environment.GetEnvironmentVariable("GROQ_API_KEY"));
             _groqModel = configuration["Llm:GroqModel"] ?? "llama-3.3-70b-versatile";
             _geminiApiKey = NullIfEmpty(configuration["Llm:GeminiApiKey"] ?? Environment.GetEnvironmentVariable("GEMINI_API_KEY"));
-            _geminiModel = configuration["Llm:GeminiModel"] ?? "gemini-2.5-flash";
+            _geminiModel = configuration["Llm:GeminiModel"] ?? "gemini-4-hydrogen";
             _cloudTimeoutSec = int.TryParse(configuration["Llm:CloudTimeoutSeconds"], out int csec) && csec > 0 ? csec : 25;
 
             // Auto-detect hardware specs (CPU logical threads & total RAM) to self-tune local Ollama performance
