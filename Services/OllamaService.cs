@@ -367,7 +367,7 @@ namespace AIClothingConsultant.Web.Services
                 generationConfig = new
                 {
                     temperature = 0.35,
-                    maxOutputTokens = 450
+                    maxOutputTokens = 2048
                 }
             };
 
@@ -424,12 +424,19 @@ namespace AIClothingConsultant.Web.Services
                     {
                         string body = await resp.Content.ReadAsStringAsync(cts.Token);
                         using var doc = JsonDocument.Parse(body);
-                        string text = doc.RootElement
+                        var parts = doc.RootElement
                             .GetProperty("candidates")[0]
                             .GetProperty("content")
-                            .GetProperty("parts")[0]
-                            .GetProperty("text")
-                            .GetString() ?? "";
+                            .GetProperty("parts");
+                        var textSb = new StringBuilder();
+                        foreach (var part in parts.EnumerateArray())
+                        {
+                            if (part.TryGetProperty("thought", out var th) && th.ValueKind == JsonValueKind.True)
+                                continue;
+                            if (part.TryGetProperty("text", out var txtEl))
+                                textSb.Append(txtEl.GetString());
+                        }
+                        string text = textSb.ToString();
                         if (!string.Equals(modelName, _geminiModel, StringComparison.OrdinalIgnoreCase))
                         {
                             _logger.LogInformation("[Velour AI] Gemini fallback succeeded using {Model}", modelName);

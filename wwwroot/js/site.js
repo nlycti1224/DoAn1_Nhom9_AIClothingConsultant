@@ -586,9 +586,15 @@ function appendMessage(sender, text) {
     }
 
     const cleanText = text.replace(regex, '').trim();
+    const formattedHtml = cleanText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
 
     row.innerHTML = `
-        <div class="msg-bubble">${cleanText.replace(/\n/g, '<br>')}</div>
+        <div class="msg-bubble">${formattedHtml}</div>
         ${productCardsHtml}
     `;
 
