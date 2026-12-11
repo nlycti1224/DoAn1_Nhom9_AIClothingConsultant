@@ -4,6 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton<MlClassifierService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddHttpClient<OllamaService>();
 
