@@ -10,7 +10,19 @@ import time
 import urllib.request
 import urllib.error
 
-BASE_URL = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5000").rstrip("/")
+def detect_base_url():
+    if len(sys.argv) > 1:
+        return sys.argv[1].rstrip("/")
+    for candidate in ["http://localhost:5179", "http://localhost:5000", "http://localhost:5200", "http://localhost:5219"]:
+        try:
+            urllib.request.urlopen(f"{candidate}/api/products", timeout=2).read()
+            return candidate
+        except Exception:
+            continue
+    return "http://localhost:5179"
+
+
+BASE_URL = detect_base_url()
 
 SCENARIOS = [
     {
