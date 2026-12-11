@@ -1,59 +1,64 @@
-﻿# Nguồn dữ liệu – Bộ dữ liệu sản phẩm thời trang VELOUR
+﻿# Nguồn dữ liệu — Bộ sản phẩm thời trang đa giới tính VELOUR (Canifa)
 
 ## 1. Thông tin chung
-- **Tên bộ dữ liệu:** Bộ dữ liệu sản phẩm thời trang VELOUR
-- **Tên tệp:** `products.csv`
-- **Định dạng:** CSV (UTF-8 có BOM để hỗ trợ tiếng Việt khi mở bằng Excel)
-- **Ngày tạo:** 24/11/2026
-- **Người chuẩn bị:** Nguyễn Khắc Trọng
+- **Dự án:** VELOUR AI Clothing Consultant — Đồ án 1 · Nhóm 9 (75DCTT26)
+- **Các tệp dữ liệu chính:**
+  - `02_Data/products_canifa_sample.csv` — **250 sản phẩm gốc thật** từ Canifa (10 cột).
+  - `02_Data/products_canifa_6000_sku.csv` — **6.000 dòng SKU mở rộng** (`250 sản phẩm × 4 màu × 6 kích cỡ`, 15 cột).
+  - `02_Data/products.csv` — Bộ 60 sản phẩm mẫu ban đầu (Tuần 1–4, lưu trữ đối chiếu).
+- **Định dạng:** CSV chuẩn **UTF-8 có BOM (`utf-8-sig`)** hiển thị đúng tiếng Việt có dấu trên Microsoft Excel và SQL Server (SSMS).
+- **Ngày cập nhật:** 11/12/2026
+- **Phụ trách:** Nguyễn Khắc Trọng & Nhóm 9
 
-## 2. Nguồn gốc dữ liệu
-- **Nguồn:** Dữ liệu mẫu do người thực hiện tự tạo và tổng hợp phục vụ học tập.
-- **Đường dẫn nguồn bên ngoài:** Không có. Đây không phải dữ liệu tải từ website hoặc dataset công khai.
-- **Cách tạo:** Tự xây dựng 60 bản ghi sản phẩm thời trang minh họa, gồm mã sản phẩm, tên, danh mục, giá, kích cỡ, màu sắc, mô tả và đường dẫn ảnh minh họa.
-- **Giấy phép/điều kiện sử dụng:** Dữ liệu mẫu tự tạo, dùng cho mục đích học tập và thực hành; các URL ảnh dùng miền `example.com` chỉ là địa chỉ minh họa, không phải ảnh sản phẩm thật.
+---
 
-## 3. Mục đích sử dụng
-Dùng để thực hành kiểm tra, chuẩn hóa dữ liệu CSV và thử nghiệm thiết kế bảng, nhập dữ liệu vào SQL Server trong phạm vi học tập.
+## 2. Nguồn gốc & Điều kiện sử dụng
+- **Nguồn dữ liệu thật:** Thu thập trực tiếp từ trang thương mại điện tử chính thức **Canifa** ([https://canifa.com/](https://canifa.com/)) trong tháng 12/2026.
+- **Đường dẫn ảnh & sản phẩm:**
+  - Ảnh sản phẩm thật tải trực tiếp từ CDN của Canifa (`https://2885371169.e.cdneverest.net/catalog/product/...`).
+  - Mỗi sản phẩm đều gắn kèm đường dẫn gốc (`ProductUrl`) trỏ về đúng trang sản phẩm trên `canifa.com`.
+- **Mục đích sử dụng:** Phục vụ **100% cho mục đích học tập, nghiên cứu và xây dựng demo môn Đồ án 1** (không sử dụng cho mục đích thương mại).
 
-## 4. Cấu trúc dữ liệu
+---
 
-| STT | Tên cột | Kiểu dữ liệu dự kiến | Ý nghĩa |
-|---:|---|---|---|
-| 1 | `Id` | NVARCHAR(10) | Mã sản phẩm, duy nhất |
-| 2 | `Name` | NVARCHAR(100) | Tên sản phẩm |
-| 3 | `Category` | NVARCHAR(50) | Danh mục sản phẩm |
-| 4 | `Price` | DECIMAL(12,0) | Giá sản phẩm (VNĐ) |
-| 5 | `Size` | NVARCHAR(10) | Kích cỡ |
-| 6 | `Color` | NVARCHAR(50) | Màu sắc |
-| 7 | `Description` | NVARCHAR(255) | Mô tả sản phẩm |
-| 8 | `ImageUrl` | NVARCHAR(500) | Đường dẫn ảnh minh họa |
+## 3. Thống kê độ phủ đa giới tính (250 sản phẩm gốc / 6.000 SKU)
 
-## 5. Kiểm tra và chuẩn hóa
-- Tệp có một dòng tiêu đề và 60 dòng dữ liệu.
-- Các dòng có đủ 8 trường, theo đúng thứ tự cột.
-- Mã sản phẩm không trùng lặp trong bộ dữ liệu mẫu.
-- Giá được lưu dưới dạng số nguyên, không kèm ký hiệu tiền tệ hoặc dấu phân cách hàng nghìn.
-- Văn bản được lưu bằng UTF-8 có BOM để hạn chế lỗi tiếng Việt khi mở bằng Excel.
-- Tệp được xuất bằng thư viện CSV, vì vậy trường văn bản có ký tự phân tách sẽ được đặt dấu ngoặc kép theo quy tắc CSV.
+| Nhóm đối tượng (`Gender`) | Số sản phẩm gốc (`products_canifa_sample.csv`) | Số dòng SKU (`products_canifa_6000_sku.csv`) | Hệ kích cỡ (`Size`) |
+| :--- | :---: | :---: | :--- |
+| **Nữ** | 70 | 1.680 | `XS, S, M, L, XL, 2XL` |
+| **Nam** | 70 | 1.680 | `XS, S, M, L, XL, 2XL` |
+| **Bé gái** | 45 | 1.080 | `104, 110, 122, 134, 140, 152` (cm) |
+| **Bé trai** | 45 | 1.080 | `104, 110, 122, 134, 140, 152` (cm) |
+| **Unisex** | 20 | 480 | `XS, S, M, L, XL, 2XL` |
+| **Tổng cộng** | **250** | **6.000** | Đủ người lớn & trẻ em |
 
-## 6. Kiểm tra trước khi nạp SQL Server
-- [x] Có dòng tiêu đề và đúng 8 cột.
-- [x] Mỗi bản ghi có đủ số trường.
-- [x] Mã sản phẩm không bị trùng.
-- [x] Giá sản phẩm là dữ liệu số.
-- [x] Đã lưu tệp ở định dạng UTF-8 có BOM.
-- [x] Nạp thử vào SQL Server: chưa thực hiện; cần chạy thử trên máy và kiểm tra kết quả.
+---
 
-## 7. Nhật ký xử lý
-| Ngày | Công việc | Kết quả |
-|---|---|---|
-| 24/11/2026 | Tạo dữ liệu mẫu và xuất CSV | Hoàn thành 60 bản ghi |
-| 24/11/2026 | Kiểm tra tiêu đề, số cột, mã và giá | Đã kiểm tra bằng dữ liệu mẫu |
+## 4. Cấu trúc cột dữ liệu
 
-## 8. Trạng thái
-- Nguồn dữ liệu: Đã ghi rõ là dữ liệu mẫu tự tạo.
-- Cấu trúc cột: Đã xác định 8 cột.
-- Kiểm tra định dạng CSV: Đã kiểm tra cấu trúc cơ bản.
-- Nạp thử SQL Server: Chưa thực hiện, không ghi nhận là đã thành công.
+### 4.1. `02_Data/products_canifa_sample.csv` (250 sản phẩm gốc — 10 cột)
+| STT | Tên cột | Kiểu SQL dự kiến | Ý nghĩa |
+| ---: | :--- | :--- | :--- |
+| 1 | `Id` | `INT` | Mã sản phẩm duy nhất (`1..250`) |
+| 2 | `Name` | `NVARCHAR(200)` | Tên sản phẩm thật từ Canifa |
+| 3 | `Category` | `NVARCHAR(50)` | Danh mục (`Áo`, `Quần`, `Áo khoác`, `Chân váy`, `Đầm`) |
+| 4 | `Price` | `DECIMAL(12,0)` | Giá bán nguyên VNĐ (không dấu chấm/ký hiệu tiền) |
+| 5 | `Size` | `NVARCHAR(50)` | Danh sách kích cỡ có sẵn |
+| 6 | `Color` | `NVARCHAR(100)` | Màu sắc kèm mã màu Canifa |
+| 7 | `Description` | `NVARCHAR(500)` | Mô tả ngắn & chất liệu (Water Repellent, Cotton USA, OEKO-TEX...) |
+| 8 | `ImageUrl` | `NVARCHAR(500)` | Đường dẫn ảnh thật trên CDN Canifa |
+| 9 | `Gender` | `NVARCHAR(20)` | Nhóm giới tính (`Nữ`, `Nam`, `Bé gái`, `Bé trai`, `Unisex`) |
+| 10 | `ProductUrl` | `NVARCHAR(500)` | Đường dẫn trang sản phẩm gốc trên `canifa.com` |
 
+### 4.2. `02_Data/products_canifa_6000_sku.csv` (6.000 SKU — 15 cột)
+Bổ sung thêm các cột phục vụ lọc dáng người & truy vấn SQL nâng cao:
+`SKU`, `ProductId`, `Name`, `Category`, `Gender`, `Color`, `Size`, `Price`, `FitType` (*Form rộng / Form vừa*), `SuitableBody` (*Đầy đặn / Cân đối / Gầy / Trẻ em*), `Style`, `Occasion`, `Description`, `ImageUrl`, `ProductUrl`.
+
+---
+
+## 5. Kiểm tra chất lượng dữ liệu trước khi nạp SQL Server
+- [x] Mã hóa chuẩn `UTF-8 with BOM`, mở trên Excel & SSMS hiển thị tiếng Việt có dấu rõ nét.
+- [x] Không trùng đường dẫn sản phẩm (`ProductUrl`), không trùng ảnh (`ImageUrl`), không trùng mã `SKU`.
+- [x] Không có ô trống ở các cột bắt buộc (`Name`, `Category`, `Price`, `Gender`, `ImageUrl`).
+- [x] Cột `Price` là số nguyên dương (VNĐ), sẵn sàng lọc ngưỡng `MinPrice` / `MaxPrice`.
+- [x] Đã đồng bộ sẵn sàng cho Mạnh Linh (`Q-44`), Quang Khánh (`Q-45`), Diệu Linh (`Q-46`) và Hoàng Văn Anh (`Q-48`).
