@@ -127,3 +127,23 @@ weighted avg     0.9299    0.9240    0.9252       171
 - `Services/MlClassifierService.cs` nạp `05_AI_Training/velour_ml_model.json` dạng Singleton khi khởi động web app.
 - Thực thi tính toán TF-IDF (Word + Char_WB) + Softmax Logistic Regression và Cosine Similarity thuần C# (<2ms/request).
 - Tích hợp vào `Services/OllamaService.cs` để bổ trợ trích xuất `Gender`, phát hiện `fuller` (dáng đầy đặn), định tuyến `body_clarify` / `handbook_rag` / `out_of_scope` và xếp hạng ngữ nghĩa top sản phẩm trước khi đưa vào Gemini/Ollama, giữ nguyên 100% guardrail an toàn (khóa size XS/S cho dáng đầy đặn, chống Prompt Injection, xác thực thẻ `[IMG:ID]`).
+
+---
+
+## 8. Fine-Tuning LoRA LLM Offline trên Google Colab GPU (`velour-stylist`)
+
+- **Mô hình nền tảng:** `Qwen2.5-3B-Instruct` (fine-tune QLoRA/LoRA bằng Unsloth trên Google Colab GPU và lượng tử hóa xuất ra định dạng **Q4_K_M GGUF** — ~1.93 GB).
+- **Đăng ký chạy cục bộ với Ollama:**
+  - File trọng số cục bộ (được loại trừ khỏi Git qua `.gitignore` bằng quy tắc `*.gguf`): `05_AI_Training/velour-stylist-q4_k_m.gguf`
+  - Lệnh tạo model từ `05_AI_Training/Modelfile.velour`: `ollama create velour-stylist -f Modelfile.velour`
+  - Tên model đăng ký trong Ollama: `velour-stylist:latest` (`1.9 GB`)
+- **Đường cong Training Loss:** Cross-Entropy Loss giảm mượt và hội tụ tốt từ **~2.40** (step 5) xuống **~0.32** (step 40) và ổn định quanh **~0.13–0.15** ở các bước cuối (step 110–115).
+
+### Biểu đồ Training Loss — VELOUR LoRA Fine-Tuning
+![VELOUR LoRA Training Loss](velour_lora_training_loss.png)
+
+- **Kiểm thử nhanh (Smoke Test với `velour-stylist`):**
+  - **Prompt:** *"Mình hơi béo thì mặc gì hợp ạ?"*
+  - **Phản hồi mẫu:** *"Dạ với dáng đầy đặn, VELOUR khuyên chọn size [IMG:65] (đối tượng: Nữ, Màu: Nâu đất (SL378), Size: S, M, L, XL, Giá: 499,000 ₫) hoặc size [IMG:66] (đối tượng: Nữ, Màu: Be đậm (SE521), Size: S, M, L, XL, Giá: 499,000 ₫) để mặc trông gọn gàng và thanh lịch hơn ạ."*
+  - **Đánh giá:** 100% tiếng Việt có dấu tự nhiên, không xuất hiện ký tự tiếng Trung, giữ đúng giọng điệu stylist VELOUR và cú pháp thẻ `[IMG:ID]` đã học; khi chạy qua `Services/OllamaService.cs`, luồng 4 tầng (ML Classifier + `BuildSystemPrompt` + `SanitizeAiResponse`) tiếp tục kiểm soát hỏi ngược làm rõ nhu cầu và xác thực dữ liệu SQL thật.
+- **Tích hợp Fallback tự động trong `Services/OllamaService.cs`:** Khi chuyển sang chế độ offline Ollama, hệ thống tự động ưu tiên gọi `velour-stylist` trước; nếu máy thành viên khác chưa cài đặt model này (HTTP 404), hệ thống tự động fallback mượt về model cấu hình mặc định (`qwen2.5:3b`).

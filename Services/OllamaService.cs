@@ -22,6 +22,7 @@ namespace AIClothingConsultant.Web.Services
         private readonly ILogger<OllamaService> _logger;
 
         // Local Ollama settings
+        private const string PreferredLocalModel = "velour-stylist";
         private readonly string _ollamaBaseUrl;
         private readonly string _model;
         private readonly int _numThread;
@@ -345,7 +346,6 @@ namespace AIClothingConsultant.Web.Services
                 }
             }
 
-            _logger.LogInformation("[Velour AI] Answering via Local Provider=Ollama ({Model})", _model);
             return await CallOllamaLocalAsync(systemPrompt, recentTurns, userMessage, cancellationToken);
         }
 
@@ -522,37 +522,67 @@ namespace AIClothingConsultant.Web.Services
                 payloadMessages.Add(new { role = turn.Role, content = turn.Content });
             payloadMessages.Add(new { role = "user", content = userMessage });
 
-            var request = new
+            var candidateModels = new[] { PreferredLocalModel, _model }
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            Exception? lastEx = null;
+            for (int i = 0; i < candidateModels.Count; i++)
             {
-                model = _model,
-                messages = payloadMessages,
-                stream = false,
-                keep_alive = "10m",
-                options = new
+                string modelName = candidateModels[i];
+                bool hasNext = i < candidateModels.Count - 1;
+
+                var request = new
                 {
-                    num_thread = _numThread,
-                    num_ctx = _numCtx,
-                    num_predict = _numPredict,
-                    temperature = 0.3
+                    model = modelName,
+                    messages = payloadMessages,
+                    stream = false,
+                    keep_alive = "10m",
+                    options = new
+                    {
+                        num_thread = _numThread,
+                        num_ctx = _numCtx,
+                        num_predict = _numPredict,
+                        temperature = 0.3
+                    }
+                };
+
+                using var req = new HttpRequestMessage(HttpMethod.Post, _ollamaBaseUrl + "api/chat");
+                req.Content = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+
+                using HttpResponseMessage response = await _httpClient.SendAsync(req, cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                    if (errBody.Length > 240) errBody = errBody[..240];
+
+                    if (hasNext && response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    {
+                        _logger.LogWarning(
+                            "[Velour AI] Local Ollama model '{Model}' not found (HTTP 404), falling back to '{FallbackModel}'...",
+                            modelName, candidateModels[i + 1]);
+                        lastEx = new HttpRequestException($"Ollama model '{modelName}' not found: {errBody}");
+                        continue;
+                    }
+
+                    response.EnsureSuccessStatusCode();
                 }
-            };
 
-            using var req = new HttpRequestMessage(HttpMethod.Post, _ollamaBaseUrl + "api/chat");
-            req.Content = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+                string result = await response.Content.ReadAsStringAsync(cancellationToken);
+                using JsonDocument document = JsonDocument.Parse(result);
 
-            using HttpResponseMessage response = await _httpClient.SendAsync(req, cancellationToken);
-            response.EnsureSuccessStatusCode();
+                if (!document.RootElement.TryGetProperty("message", out var msgEl) ||
+                    !msgEl.TryGetProperty("content", out var contentEl))
+                {
+                    throw new InvalidOperationException("Phản hồi từ Ollama không đúng định dạng mong đợi.");
+                }
 
-            string result = await response.Content.ReadAsStringAsync(cancellationToken);
-            using JsonDocument document = JsonDocument.Parse(result);
-
-            if (!document.RootElement.TryGetProperty("message", out var msgEl) ||
-                !msgEl.TryGetProperty("content", out var contentEl))
-            {
-                throw new InvalidOperationException("Phản hồi từ Ollama không đúng định dạng mong đợi.");
+                _logger.LogInformation("[Velour AI] Answered via Local Provider=Ollama ({Model})", modelName);
+                return contentEl.GetString() ?? "";
             }
 
-            return contentEl.GetString() ?? "";
+            throw lastEx ?? new HttpRequestException("All local Ollama candidate models failed.");
         }
 
         private static bool ContainsChubbyKeywords(string text)
