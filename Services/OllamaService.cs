@@ -168,7 +168,7 @@ namespace AIClothingConsultant.Web.Services
                 contextNote = """
                     KHÁCH HÀNG ĐANG CHIA SẺ NGOẠI HÌNH ĐẦY ĐẶN/BÉO NHƯNG CHƯA NÓI RÕ NHU CẦU:
                     Tuyệt đối CHƯA gợi ý sản phẩm vội! Hãy đồng cảm nhẹ nhàng và hỏi lại tối đa 3 câu ngắn gọn, thân thiện để tư vấn chuẩn xác nhất:
-                    1. Bạn muốn che khuyết điểm nhiều nhất ở vùng nào (vòng bụng, bắp tay, vai hay đùi)?
+                    1. Bạn muốn che khuyết điểm nhiều nhất ở vùng nào (vùng bụng, bắp tay, vai hay đùi)?
                     2. Bạn thích phong cách nào (năng động thoải mái, thanh lịch công sở, hay dễ thương nữ tính)?
                     3. Bạn dự định mặc đi đâu (đi học, đi làm, đi chơi hay dự tiệc) và tầm giá khoảng bao nhiêu ạ?
                     """;
@@ -627,7 +627,7 @@ namespace AIClothingConsultant.Web.Services
             bool isChubby = ContainsChubbyKeywords(lower);
             bool hasStyleOrOccasion = new[]
             {
-                "béo bụng", "beo bung", "bắp tay", "bap tay", "đùi to", "dui to", "vai rộng", "vai rong",
+                "béo bụng", "beo bung", "vùng bụng", "vung bung", "vòng bụng", "vong bung", "bụng", "bung", "bắp tay", "bap tay", "đùi to", "dui to", "đùi", "vai rộng", "vai rong",
                 "đi học", "di hoc", "đi làm", "di lam", "đi chơi", "di choi", "dự tiệc", "du tiec", "công sở", "cong so",
                 "năng động", "nang dong", "thanh lịch", "thanh lich", "tối giản", "toi gian", "dễ thương", "de thuong",
                 "streetwear", "y2k", "vintage", "unisex", "form rộng", "form rong", "oversize"
