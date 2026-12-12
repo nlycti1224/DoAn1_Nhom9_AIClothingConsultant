@@ -262,8 +262,10 @@ function showProductModal(productId) {
     const p = allProducts.find(x => x.id === productId);
     if (!p) return;
 
-    document.getElementById('pmImg').src = p.imageUrl;
-    document.getElementById('pmImg').alt = p.name;
+    const pmImg = document.getElementById('pmImg');
+    pmImg.onerror = function () { this.onerror = null; this.src = '/images/prod_1.jpg'; };
+    pmImg.src = p.imageUrl || '/images/prod_1.jpg';
+    pmImg.alt = p.name;
     document.getElementById('pmCat').textContent = `${p.gender || 'Unisex'} · ${p.category}`;
     document.getElementById('pmName').textContent = p.name;
     document.getElementById('pmPrice').textContent = p.formattedPrice;

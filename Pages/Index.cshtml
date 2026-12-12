@@ -191,7 +191,7 @@
             var origPrice = isSale ? (int)(Math.Ceiling(p.Price / 0.85 / 1000.0) * 1000) : 0;
             <article class="product-card">
                 <div class="product-thumb" onclick="showProductModal(@p.Id)">
-                    <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" />
+                    <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" />
                     @if (isSale)
                     {
                         <span class="canifa-badge badge-sale">-15%</span>
@@ -301,7 +301,7 @@
     </button>
     <div class="pm-grid">
         <div class="pm-image-box">
-            <img id="pmImg" src="" alt="" />
+            <img id="pmImg" src="" alt="" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" />
         </div>
         <div class="pm-body">
             <div class="pm-cat" id="pmCat"></div>
