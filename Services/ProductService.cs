@@ -37,7 +37,7 @@ public class ProductService
         {
             const string sql = @"
                 SELECT p.Id, p.Name, c.CategoryName AS Category, p.Price,
-                       p.Size, p.Color, p.Description, p.ImageUrl
+                       p.Size, p.Color, p.Description, p.ImageUrl, p.Gender
                 FROM dbo.Products p
                 JOIN dbo.Categories c ON c.CategoryId = p.CategoryId
                 ORDER BY p.Id;";
@@ -102,25 +102,27 @@ public class ProductService
 
     // (3) Kết hợp nhiều tiêu chí bằng SQL tham số hóa (chống SQL Injection), NULL = bỏ qua
     public async Task<List<Product>> SearchAsync(
-        string? category, string? color, string? size, int? maxPrice, int? minPrice = null, string? keyword = null)
+        string? category, string? color, string? size, int? maxPrice, int? minPrice = null, string? keyword = null, string? gender = null)
     {
         if (string.IsNullOrWhiteSpace(_connStr))
-            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword);
+            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword, gender);
 
         try
         {
             const string sql = @"
                 SELECT p.Id, p.Name, c.CategoryName AS Category, p.Price,
-                       p.Size, p.Color, p.Description, p.ImageUrl
+                       p.Size, p.Color, p.Description, p.ImageUrl, p.Gender
                 FROM dbo.Products p
                 JOIN dbo.Categories c ON c.CategoryId = p.CategoryId
                 WHERE (@Cat      IS NULL OR c.CategoryName LIKE N'%' + @Cat + N'%')
                   AND (@Color    IS NULL OR p.Color        LIKE N'%' + @Color + N'%')
-                  AND (@Size     IS NULL OR UPPER(p.Size)  = UPPER(@Size))
+                  AND (@Size     IS NULL OR UPPER(p.Size)  LIKE N'%' + UPPER(@Size) + N'%')
                   AND (@MaxPrice IS NULL OR p.Price       <= @MaxPrice)
                   AND (@MinPrice IS NULL OR p.Price       >= @MinPrice)
                   AND (@Keyword  IS NULL OR p.Name         LIKE N'%' + @Keyword + N'%'
                                          OR p.Description  LIKE N'%' + @Keyword + N'%')
+                  AND (@Gender   IS NULL OR p.Gender = @Gender
+                                         OR (@Gender IN (N'Nữ', N'Nam') AND p.Gender = N'Unisex'))
                 ORDER BY p.Price ASC, p.Id ASC;";
 
             await using var conn = new SqlConnection(_connStr);
@@ -131,26 +133,31 @@ public class ProductService
             cmd.Parameters.Add("@MaxPrice", System.Data.SqlDbType.Int          ).Value = maxPrice.HasValue ? maxPrice.Value : DBNull.Value;
             cmd.Parameters.Add("@MinPrice", System.Data.SqlDbType.Int          ).Value = minPrice.HasValue ? minPrice.Value : DBNull.Value;
             cmd.Parameters.Add("@Keyword",  System.Data.SqlDbType.NVarChar, 100).Value = string.IsNullOrWhiteSpace(keyword)  ? DBNull.Value : keyword.Trim();
+            cmd.Parameters.Add("@Gender",   System.Data.SqlDbType.NVarChar, 30 ).Value = string.IsNullOrWhiteSpace(gender)   ? DBNull.Value : gender.Trim();
             return await ReadAllAsync(cmd);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "SQL SearchAsync unavailable. Falling back to 02_Data/products.csv.");
-            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword);
+            _logger.LogWarning(ex, "SQL SearchAsync unavailable. Falling back to Canifa CSV.");
+            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword, gender);
         }
     }
 
     private static List<Product> FilterInMemory(
-        List<Product> source, string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword)
+        List<Product> source, string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword, string? gender = null)
     {
         return source
             .Where(p => (string.IsNullOrWhiteSpace(category) || p.Category.Contains(category, StringComparison.OrdinalIgnoreCase))
                      && (string.IsNullOrWhiteSpace(color)    || p.Color.Contains(color, StringComparison.OrdinalIgnoreCase))
-                     && (string.IsNullOrWhiteSpace(size)     || string.Equals(p.Size, size, StringComparison.OrdinalIgnoreCase))
+                     && (string.IsNullOrWhiteSpace(size)     || p.Size.Split(',', StringSplitOptions.TrimEntries).Any(s => string.Equals(s, size, StringComparison.OrdinalIgnoreCase)))
                      && (!maxPrice.HasValue                  || p.Price <= maxPrice.Value)
                      && (!minPrice.HasValue                  || p.Price >= minPrice.Value)
                      && (string.IsNullOrWhiteSpace(keyword)  || p.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                                                             || p.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+                                                             || p.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                     && (string.IsNullOrWhiteSpace(gender)
+                         || string.Equals(p.Gender, gender, StringComparison.OrdinalIgnoreCase)
+                         || ((string.Equals(gender, "Nữ", StringComparison.OrdinalIgnoreCase) || string.Equals(gender, "Nam", StringComparison.OrdinalIgnoreCase))
+                             && string.Equals(p.Gender, "Unisex", StringComparison.OrdinalIgnoreCase))))
             .OrderBy(p => p.Price)
             .ThenBy(p => p.Id)
             .ToList();
@@ -229,28 +236,32 @@ public class ProductService
     private List<Product> LoadFallbackFromCsv()
     {
         var list = new List<Product>();
-        string csvPath = Path.Combine(_contentRoot, "02_Data", "products.csv");
+        string canifaPath = Path.Combine(_contentRoot, "02_Data", "products_canifa_sample.csv");
+        string legacyPath = Path.Combine(_contentRoot, "02_Data", "products.csv");
+        string csvPath = File.Exists(canifaPath) ? canifaPath : legacyPath;
         if (!File.Exists(csvPath))
             return list;
 
         var lines = File.ReadAllLines(csvPath);
         for (int i = 1; i < lines.Length; i++)
         {
+            if (string.IsNullOrWhiteSpace(lines[i])) continue;
             var cols = ParseCsvLine(lines[i]);
             if (cols.Count < 8) continue;
-            int id = i;
-            if (!int.TryParse(cols[3], out int price)) price = 0;
+            if (!int.TryParse(cols[0].Trim(), out int id)) id = i;
+            if (!int.TryParse(cols[3].Trim(), out int price)) price = 0;
             list.Add(new Product
             {
                 Id            = id,
-                Name          = cols[1],
-                Category      = cols[2],
+                Name          = cols[1].Trim(),
+                Category      = cols[2].Trim(),
                 Price         = price,
-                Size          = cols[4],
-                Color         = cols[5],
-                Description   = cols[6],
+                Size          = cols[4].Trim(),
+                Color         = cols[5].Trim(),
+                Description   = cols[6].Trim(),
                 ImageFileName = ResolveImageFileName(cols[7], id),
-                Gender        = InferGender(cols[1], cols[2], cols[6], cols.Count > 8 ? cols[8] : null)
+                Gender        = InferGender(cols[1], cols[2], cols[6], cols.Count > 8 ? cols[8] : null),
+                ProductUrl    = cols.Count > 9 ? cols[9].Trim() : ""
             });
         }
         return list;

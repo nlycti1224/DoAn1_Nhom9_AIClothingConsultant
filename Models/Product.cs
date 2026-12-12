@@ -14,6 +14,7 @@ namespace AIClothingConsultant.Web.Models
         public string Size  { get; set; } = "";
         public string Color { get; set; } = "";
         public string Gender { get; set; } = "Unisex";
+        public string ProductUrl { get; set; } = "";
 
         public string FormattedPrice => $"{Price:N0} ₫";
         public string ImageUrl => string.IsNullOrEmpty(ImageFileName)

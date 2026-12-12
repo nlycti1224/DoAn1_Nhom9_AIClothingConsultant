@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddSingleton<MlClassifierService>();
+builder.Services.AddSingleton<KnowledgeRagService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddHttpClient<OllamaService>();
 
@@ -30,8 +31,8 @@ app.MapPost("/api/chat", async (ChatRequest req, OllamaService ollama, ILogger<P
 
     try
     {
-        string reply = await ollama.SendMessageAsync(req.Message, ct);
-        return Results.Ok(new { reply });
+        var res = await ollama.SendMessageWithMetaAsync(req.Message, ct);
+        return Results.Ok(new { reply = res.Reply, citations = res.Citations, mode = res.Mode });
     }
     catch (OperationCanceledException) when (ct.IsCancellationRequested)
     {
@@ -72,10 +73,10 @@ app.MapGet("/api/products", async (ProductService products) =>
 });
 
 app.MapGet("/api/products/search", async (
-    string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword,
+    string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword, string? gender,
     ProductService products) =>
 {
-    var list = await products.SearchAsync(category, color, size, maxPrice, minPrice, keyword);
+    var list = await products.SearchAsync(category, color, size, maxPrice, minPrice, keyword, gender);
     return Results.Ok(list);
 });
 
