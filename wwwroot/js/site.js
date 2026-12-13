@@ -4,6 +4,7 @@ let allProducts = [];
 let cart = [];
 let currentGender = 'All';
 let currentCategory = 'All';
+let currentPriceRange = 'All';
 let isChatOpen = false;
 let isChatExpanded = false;
 let toastTimer = null;
@@ -99,6 +100,7 @@ function scrollToProducts() {
 function resetAllFilters() {
     currentGender = 'All';
     currentCategory = 'All';
+    currentPriceRange = 'All';
     const searchInput = document.getElementById('navSearch');
     if (searchInput) searchInput.value = '';
     syncFilterButtons();
@@ -122,6 +124,13 @@ function filterCategory(category) {
     if (category !== 'All') scrollToProducts();
 }
 
+function filterPrice(range) {
+    currentPriceRange = range;
+    syncFilterButtons();
+    const kw = (document.getElementById('navSearch')?.value || '').trim().toLowerCase();
+    renderFilteredProducts(kw);
+}
+
 function syncFilterButtons() {
     document.querySelectorAll('.gnav-link[data-gender]').forEach(el => {
         el.classList.toggle('active', el.dataset.gender === currentGender && currentCategory !== 'BST Mới' && currentCategory !== 'Ưu đãi');
@@ -134,6 +143,9 @@ function syncFilterButtons() {
     });
     document.querySelectorAll('.cat-chip').forEach(el => {
         el.classList.toggle('active', el.dataset.cat === currentCategory);
+    });
+    document.querySelectorAll('.price-chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.price === currentPriceRange);
     });
 
     const title = document.getElementById('productSectionTitle');
@@ -182,6 +194,16 @@ function renderFilteredProducts(keyword = '') {
             filtered = filtered.filter(p => p.isWishlisted);
         } else {
             filtered = filtered.filter(p => (p.category || '').toLowerCase() === currentCategory.toLowerCase());
+        }
+    }
+
+    if (currentPriceRange !== 'All') {
+        if (currentPriceRange === 'under350') {
+            filtered = filtered.filter(p => p.price < 350000);
+        } else if (currentPriceRange === '350to800') {
+            filtered = filtered.filter(p => p.price >= 350000 && p.price <= 800000);
+        } else if (currentPriceRange === 'over800') {
+            filtered = filtered.filter(p => p.price > 800000);
         }
     }
 
@@ -537,7 +559,7 @@ async function sendChatMessage() {
         if (typing) typing.style.display = 'none';
 
         if (res.ok && data.reply) {
-            appendMessage('bot', data.reply);
+            appendMessage('bot', data.reply, { citations: data.citations, mode: data.mode });
         } else {
             appendMessage('bot', data.error || "Xin lỗi, AI tạm thời không phản hồi. Bạn vui lòng thử lại sau nhé.");
         }
@@ -557,7 +579,7 @@ async function sendChatMessage() {
     }
 }
 
-function appendMessage(sender, text) {
+function appendMessage(sender, text, meta = null) {
     const container = document.getElementById('chatMessages');
     if (!container) return;
 
@@ -595,16 +617,59 @@ function appendMessage(sender, text) {
         }
     }
 
-    const cleanText = text.replace(regex, '').trim();
-    const formattedHtml = cleanText
+    let cleanText = text.replace(regex, '').trim();
+
+    // Q-53: Extract inline "(Nguồn: ...)" / "Nguồn: ..." citations and merge with backend RAG citations
+    const citationsSet = new Set();
+    if (sender === 'bot') {
+        if (meta && Array.isArray(meta.citations)) {
+            meta.citations.forEach(c => {
+                const s = String(c || '').trim();
+                if (s) citationsSet.add(s);
+            });
+        }
+        cleanText = cleanText.replace(/\(\s*(?:📄\s*)?Nguồn\s*:\s*([^)]+)\)/gi, (_, src) => {
+            const s = src.trim();
+            if (s) citationsSet.add(s);
+            return '';
+        });
+        cleanText = cleanText.replace(/^\s*(?:📄\s*)?(?:\*\*)?Nguồn\s*:(?:\*\*)?\s*(.+)$/gim, (_, src) => {
+            const s = src.replace(/^\*\*|\*\*$/g, '').trim();
+            if (s) citationsSet.add(s);
+            return '';
+        });
+        cleanText = cleanText.replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    const escHtml = (s) => String(s)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
+        .replace(/>/g, '&gt;');
+
+    const formattedHtml = escHtml(cleanText)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\n/g, '<br>');
 
+    let citationFooterHtml = '';
+    if (sender === 'bot' && (citationsSet.size > 0 || (meta && meta.mode))) {
+        const modeMap = {
+            'Hybrid': '⚡ Hybrid SQL + RAG',
+            'RAG': '📚 RAG Cẩm nang',
+            'SQL': '🗄️ SQL Sản phẩm'
+        };
+        const modeBadge = (meta && meta.mode && modeMap[meta.mode])
+            ? `<span class="msg-mode-badge mode-${meta.mode.toLowerCase()}">${modeMap[meta.mode]}</span>`
+            : '';
+        const pills = Array.from(citationsSet).map(c =>
+            `<span class="msg-citation-pill" title="Trích dẫn từ Cẩm nang Canifa">📄 Nguồn: ${escHtml(c)}</span>`
+        ).join('');
+        if (modeBadge || pills) {
+            citationFooterHtml = `<div class="msg-citations">${modeBadge}${pills}</div>`;
+        }
+    }
+
     row.innerHTML = `
-        <div class="msg-bubble">${formattedHtml}</div>
+        <div class="msg-bubble">${formattedHtml}${citationFooterHtml}</div>
         ${productCardsHtml}
     `;
 

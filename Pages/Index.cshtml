@@ -184,6 +184,15 @@
         <button class="cat-chip cat-chip-sale" data-cat="Ưu đãi" onclick="filterCategory('Ưu đãi')">Giá tốt dưới 350K</button>
     </div>
 
+    <!-- PRICE RANGE FILTER BAR (Q-53) -->
+    <div class="price-filter-row" role="group" aria-label="Lọc theo khoảng giá">
+        <span class="price-filter-label">Khoảng giá:</span>
+        <button class="price-chip active" data-price="All" onclick="filterPrice('All')">Tất cả giá</button>
+        <button class="price-chip" data-price="under350" onclick="filterPrice('under350')">Dưới 350K</button>
+        <button class="price-chip" data-price="350to800" onclick="filterPrice('350to800')">350K – 800K</button>
+        <button class="price-chip" data-price="over800" onclick="filterPrice('over800')">Trên 800K</button>
+    </div>
+
     <div class="products-grid" id="productsGrid">
         @foreach (var p in Model.Products)
         {

@@ -1086,3 +1086,93 @@ button, input { font-family: inherit; }
     .hdr-label { display: none; }
     .hero-right-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
 }
+
+/* ══════════════ Q-53: PRICE RANGE FILTER & RAG CITATION PILLS ══════════════ */
+.price-filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 20px;
+    padding: 10px 14px;
+    background: #f8f9fb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+}
+.price-filter-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #4b5563;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+}
+.price-chip {
+    appearance: none;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #374151;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.price-chip:hover {
+    border-color: #da291c;
+    color: #da291c;
+}
+.price-chip.active {
+    background: #da291c;
+    border-color: #da291c;
+    color: #ffffff;
+}
+.msg-citations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #e5e7eb;
+}
+.msg-citation-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    color: #b91c1c;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.msg-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+}
+.msg-mode-badge.mode-rag {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+.msg-mode-badge.mode-sql {
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #a7f3d0;
+}
+.msg-mode-badge.mode-hybrid {
+    background: #fff7ed;
+    color: #9a3412;
+    border-color: #fed7aa;
+}
