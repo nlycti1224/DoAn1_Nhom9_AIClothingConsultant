@@ -1,0 +1,13 @@
+﻿id,title,source_url,topic,year,updated_at
+ds_canifa_spu_t9,Bộ dữ liệu sản phẩm thời trang Canifa chuẩn hóa theo SPU (1049 SPU),https://canifa.com/,product_catalog_spu,2026,2026-12-29
+ds_canifa_sku_t9,Bộ dữ liệu biến thể màu sắc & kích cỡ Canifa (16406 SKU),https://canifa.com/,product_variants_sku,2026,2026-12-29
+cat_canifa_nu,"Danh mục thời trang Nữ Canifa (Áo, Áo khoác, Quần, Chân váy, Đầm, Đồ mặc nhà)",https://canifa.com/nu,category_women,2026,2026-12-29
+cat_canifa_nam,"Danh mục thời trang Nam Canifa (Áo, Áo khoác, Quần, Đồ mặc nhà)",https://canifa.com/nam,category_men,2026,2026-12-29
+cat_canifa_be_gai,Danh mục thời trang Bé gái Canifa,https://canifa.com/girl,category_girls,2026,2026-12-29
+cat_canifa_be_trai,Danh mục thời trang Bé trai Canifa,https://canifa.com/boy,category_boys,2026,2026-12-29
+cat_canifa_unisex,Danh mục thời trang Unisex Canifa (Người lớn & Trẻ em),https://canifa.com/sp-moi,category_unisex,2026,2026-12-29
+kb_cam_nang_all,Cẩm nang mua sắm & bảo quản trang phục VELOUR chuẩn Canifa,https://canifa.com/,rag_handbook,2026,2026-12-29
+kb_muc_1_size_nl,Mục 1: Bảng quy đổi size người lớn (Nữ / Nam / Unisex),https://canifa.com/bang-size,size_guide_adult,2026,2026-12-29
+kb_muc_2_size_te,Mục 2: Bảng quy đổi size trẻ em (Bé gái / Bé trai),https://canifa.com/bang-size,size_guide_kids,2026,2026-12-29
+kb_muc_3_policy,"Mục 3: Chính sách Đổi trả 30 ngày, Giao hàng & Freeship",https://canifa.com/chinh-sach-giao-nhan-hang-online,shipping_return_policy,2026,2026-12-29
+kb_muc_4_care,Mục 4: Hướng dẫn Giặt & Bảo quản 4 chất liệu vải chính,https://canifa.com/,fabric_care_guide,2026,2026-12-29
