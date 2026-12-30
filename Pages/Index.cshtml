@@ -7,7 +7,7 @@
 <!-- TIER 1: CANIFA-STYLE TOP RED PROMO STRIP -->
 <div class="top-promo-strip">
     <div class="top-promo-inner">
-        <span>ĐỘC QUYỀN WEB · THỜI TRANG ĐA GIỚI TÍNH CHO CẢ GIA ĐÌNH</span>
+        <span>THỜI TRANG ĐA GIỚI TÍNH CHO CẢ GIA ĐÌNH</span>
         <span class="top-promo-sep">|</span>
         <span>ĐỔI HÀNG MIỄN PHÍ 30 NGÀY · FREESHIP ĐƠN TỪ 599.000 ₫</span>
     </div>
@@ -88,7 +88,7 @@
             </p>
             <div class="hero-cta-row">
                 <button class="btn-canifa-white" onclick="scrollToProducts()">MUA NGAY →</button>
-                <button class="btn-canifa-outline" onclick="openChat()">✨ HỎI AI PHỐI ĐỒ</button>
+                <button class="btn-canifa-outline" onclick="openChat()">HỎI AI PHỐI ĐỒ</button>
             </div>
         </div>
 
@@ -200,7 +200,7 @@
             var origPrice = isSale ? (int)(Math.Ceiling(p.Price / 0.85 / 1000.0) * 1000) : 0;
             <article class="product-card">
                 <div class="product-thumb" onclick="showProductModal(@p.Id)">
-                    <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" />
+                    <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.svg';" />
                     @if (isSale)
                     {
                         <span class="canifa-badge badge-sale">-15%</span>
@@ -292,7 +292,7 @@
             <div class="footer-col-title">Đồ án 1 — Nhóm 9</div>
             <span>Lớp 75DCTT26 · Đại học Công nghệ GTVT</span>
             <span>ASP.NET Core .NET 10 · SQL Server</span>
-            <span>Gemini 4 Hydrogen · Ollama Fallback</span>
+            <span>Gemini API · Ollama Fallback</span>
         </div>
     </div>
     <div class="footer-bottom">
@@ -310,7 +310,7 @@
     </button>
     <div class="pm-grid">
         <div class="pm-image-box">
-            <img id="pmImg" src="" alt="" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" />
+            <img id="pmImg" src="" alt="" onerror="this.onerror=null;this.src='/images/no-image.svg';" />
         </div>
         <div class="pm-body">
             <div class="pm-cat" id="pmCat"></div>

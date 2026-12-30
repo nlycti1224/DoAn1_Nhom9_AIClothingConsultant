@@ -241,7 +241,7 @@ function renderFilteredProducts(keyword = '') {
         return `
         <article class="product-card">
             <div class="product-thumb" onclick="showProductModal(${p.id})">
-                <img src="${p.imageUrl}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" />
+                <img src="${p.imageUrl}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.svg';" />
                 ${badgeHtml}
                 <div class="card-fab-stack" onclick="event.stopPropagation()">
                     <button class="card-circle-btn" id="btn-cart-${p.id}" onclick="addToCart(${p.id})" title="Thêm nhanh vào giỏ">
@@ -285,8 +285,8 @@ function showProductModal(productId) {
     if (!p) return;
 
     const pmImg = document.getElementById('pmImg');
-    pmImg.onerror = function () { this.onerror = null; this.src = '/images/prod_1.jpg'; };
-    pmImg.src = p.imageUrl || '/images/prod_1.jpg';
+    pmImg.onerror = function () { this.onerror = null; this.src = '/images/no-image.svg'; };
+    pmImg.src = p.imageUrl || '/images/no-image.svg';
     pmImg.alt = p.name;
     document.getElementById('pmCat').textContent = `${p.gender || 'Unisex'} · ${p.category}`;
     document.getElementById('pmName').textContent = p.name;
@@ -403,7 +403,7 @@ function updateCartUI() {
 
     list.innerHTML = cart.map(item => `
         <div class="cart-item-row">
-            <img src="${item.product.imageUrl}" alt="${item.product.name}" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" />
+            <img src="${item.product.imageUrl}" alt="${item.product.name}" onerror="this.onerror=null;this.src='/images/no-image.svg';" />
             <div class="cart-item-meta">
                 <div>
                     <div class="cart-item-name">${item.product.name}</div>
@@ -609,7 +609,7 @@ function appendMessage(sender, text, meta = null) {
         const pid = parseInt(match[1]);
         const prod = allProducts.find(p => p.id === pid);
         if (prod) {
-            const imgSrc = prod.imageUrl || '/images/prod_1.jpg';
+            const imgSrc = prod.imageUrl || '/images/no-image.svg';
             const metaParts = [];
             if (prod.gender) metaParts.push(prod.gender);
             if (prod.size) {
@@ -639,7 +639,7 @@ function appendMessage(sender, text, meta = null) {
 
             productCardsHtml += `
                 <div class="msg-card-product">
-                    <img src="${imgSrc}" alt="${prod.name}" onerror="this.onerror=null;this.src='/images/prod_1.jpg';" onclick="showProductModal(${prod.id})" />
+                    <img src="${imgSrc}" alt="${prod.name}" onerror="this.onerror=null;this.src='/images/no-image.svg';" onclick="showProductModal(${prod.id})" />
                     <div class="msg-card-info">
                         <div class="msg-card-name" onclick="showProductModal(${prod.id})" title="${prod.name}">${prod.name}</div>
                         ${metaHtml}

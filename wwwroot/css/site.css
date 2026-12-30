@@ -18,8 +18,8 @@
     --canifa-blush: #fdecee;
     --slate-dark: #2f3540;
     --slate-hover: #1e242c;
-    --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-head: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+    --font-sans: 'Be Vietnam Pro', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-head: 'Be Vietnam Pro', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     --shadow-sm: 0 4px 14px rgba(17, 24, 39, 0.06);
     --shadow-lg: 0 18px 46px rgba(17, 24, 39, 0.16);
 }
