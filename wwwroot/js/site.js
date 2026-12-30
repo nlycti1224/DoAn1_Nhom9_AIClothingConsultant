@@ -6,8 +6,12 @@ let currentGender = 'All';
 let currentCategory = 'All';
 let currentPriceRange = 'All';
 let isChatOpen = false;
-let isChatExpanded = false;
+let chatSizeMode = 0; // 0 = normal, 1 = expanded, 2 = fullweb
 let toastTimer = null;
+
+const SVG_CHAT_EXPAND = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3H21V9M9 21H3V15M21 3L14 10M3 21L10 14"/></svg>`;
+const SVG_CHAT_FULLWEB = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg>`;
+const SVG_CHAT_MINIMIZE = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14H10V20M20 10H14V4M14 10L21 3M3 21L10 14"/></svg>`;
 
 const SVG_HEART_OUTLINE = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.8 6.1 4.8 8.6 4.8C10.2 4.8 11.4 5.7 12 6.8C12.6 5.7 13.8 4.8 15.4 4.8C17.9 4.8 20 6.8 20 9.5C20 15.2 12 20.5 12 20.5Z"/></svg>`;
 const SVG_HEART_FILLED = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.8 6.1 4.8 8.6 4.8C10.2 4.8 11.4 5.7 12 6.8C12.6 5.7 13.8 4.8 15.4 4.8C17.9 4.8 20 6.8 20 9.5C20 15.2 12 20.5 12 20.5Z"/></svg>`;
@@ -441,6 +445,7 @@ function toggleChat() {
     if (!popup) return;
 
     popup.classList.toggle('open', isChatOpen);
+    document.body.style.overflow = (isChatOpen && chatSizeMode === 2) ? 'hidden' : '';
     if (isChatOpen) {
         const input = document.getElementById('chatInput');
         if (input) input.focus();
@@ -452,17 +457,37 @@ function openChat() {
     isChatOpen = true;
     const popup = document.getElementById('chatPopup');
     if (popup) popup.classList.add('open');
+    document.body.style.overflow = (isChatOpen && chatSizeMode === 2) ? 'hidden' : '';
     const input = document.getElementById('chatInput');
     if (input) input.focus();
     scrollChatToBottom();
 }
 
 function toggleExpandChat() {
-    isChatExpanded = !isChatExpanded;
+    chatSizeMode = (chatSizeMode + 1) % 3;
     const popup = document.getElementById('chatPopup');
+    const btn = document.getElementById('btnExpandChat');
     if (!popup) return;
 
-    popup.classList.toggle('expanded', isChatExpanded);
+    popup.classList.toggle('expanded', chatSizeMode === 1);
+    popup.classList.toggle('fullweb', chatSizeMode === 2);
+    document.body.style.overflow = (isChatOpen && chatSizeMode === 2) ? 'hidden' : '';
+
+    if (btn) {
+        if (chatSizeMode === 0) {
+            btn.title = 'Mở rộng khung chat';
+            btn.setAttribute('aria-label', 'Mở rộng khung chat');
+            btn.innerHTML = SVG_CHAT_EXPAND;
+        } else if (chatSizeMode === 1) {
+            btn.title = 'Mở full màn hình web';
+            btn.setAttribute('aria-label', 'Mở full màn hình web');
+            btn.innerHTML = SVG_CHAT_FULLWEB;
+        } else {
+            btn.title = 'Thu nhỏ về mặc định';
+            btn.setAttribute('aria-label', 'Thu nhỏ về mặc định');
+            btn.innerHTML = SVG_CHAT_MINIMIZE;
+        }
+    }
     scrollChatToBottom();
 }
 

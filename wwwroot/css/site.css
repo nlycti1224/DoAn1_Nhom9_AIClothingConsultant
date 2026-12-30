@@ -864,6 +864,30 @@ button, input { font-family: inherit; }
 }
 .chat-popup.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 .chat-popup.expanded { width: min(640px, 94vw); height: min(720px, 86vh); }
+.chat-popup.fullweb {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+    z-index: 250;
+}
+.chat-popup.fullweb .chat-messages {
+    padding: 20px max(24px, calc((100vw - 900px) / 2));
+}
+.chat-popup.fullweb .chat-quick-prompts,
+.chat-popup.fullweb .chat-input-area,
+.chat-popup.fullweb .chat-typing {
+    padding-left: max(24px, calc((100vw - 900px) / 2));
+    padding-right: max(24px, calc((100vw - 900px) / 2));
+}
+.chat-popup.fullweb .msg-row {
+    max-width: 78%;
+}
 .chat-header {
     background: var(--slate-dark);
     color: #fff;
