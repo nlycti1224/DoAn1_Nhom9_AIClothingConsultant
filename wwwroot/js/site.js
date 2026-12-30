@@ -628,55 +628,94 @@ function appendMessage(sender, text, meta = null) {
 
     const regex = /\[IMG:(\d+)\]/g;
     let match;
-    let productCardsHtml = '';
+    const matchedProducts = [];
+    const seenProductIds = new Set();
 
+    // 1) Explicit [IMG:id] tags from LLM
     while ((match = regex.exec(text)) !== null) {
         const pid = parseInt(match[1]);
         const prod = allProducts.find(p => p.id === pid);
-        if (prod) {
-            const imgSrc = prod.imageUrl || '/images/no-image.svg';
-            const metaParts = [];
-            if (prod.gender) metaParts.push(prod.gender);
-            if (prod.size) {
-                const szList = String(prod.size).split(',').map(s => s.trim()).filter(Boolean);
-                const sizeText = szList.length > 4
-                    ? `Size ${szList[0]}–${szList[szList.length - 1]}`
-                    : `Size ${szList.join(', ')}`;
-                metaParts.push(sizeText);
-            }
-            if (prod.color) {
-                const cleanColors = Array.from(new Set(
-                    String(prod.color)
-                        .split(',')
-                        .map(c => c.replace(/\s*\([A-Z0-9_-]{3,10}\)/gi, '').trim())
-                        .filter(Boolean)
-                ));
-                if (cleanColors.length > 0) {
-                    const colorText = cleanColors.length > 2
-                        ? `${cleanColors.slice(0, 2).join(', ')} +${cleanColors.length - 2} màu`
-                        : cleanColors.join(', ');
-                    metaParts.push(colorText);
-                }
-            }
-            const metaHtml = metaParts.length
-                ? `<div class="msg-card-meta">${metaParts.join(' · ')}</div>`
-                : '';
-
-            productCardsHtml += `
-                <div class="msg-card-product">
-                    <img src="${imgSrc}" alt="${prod.name}" onerror="this.onerror=null;this.src='/images/no-image.svg';" onclick="showProductModal(${prod.id})" />
-                    <div class="msg-card-info">
-                        <div class="msg-card-name" onclick="showProductModal(${prod.id})" title="${prod.name}">${prod.name}</div>
-                        ${metaHtml}
-                        <div class="msg-card-price">${prod.formattedPrice}</div>
-                    </div>
-                    <button type="button" class="msg-card-btn" onclick="addToCart(${prod.id})">+ Giỏ</button>
-                </div>
-            `;
+        if (prod && !seenProductIds.has(prod.id)) {
+            seenProductIds.add(prod.id);
+            matchedProducts.push(prod);
         }
     }
 
+    // 2) Fallback: match SPU/SKU codes mentioned in bot reply (e.g. 6OT25C008-SA152)
+    if (sender === 'bot' && matchedProducts.length < 5) {
+        const codeRegex = /\b([0-9][A-Z]{2}[0-9]{2}[A-Z][0-9]{3})(?:-[A-Z0-9]+)?\b/gi;
+        while ((match = codeRegex.exec(text)) !== null && matchedProducts.length < 5) {
+            const spu = match[1].toLowerCase();
+            const prod = allProducts.find(p =>
+                (p.skuCode || '').toLowerCase().startsWith(spu) ||
+                (p.description || '').toLowerCase().includes(spu) ||
+                (p.productUrl || '').toLowerCase().includes(spu)
+            );
+            if (prod && !seenProductIds.has(prod.id)) {
+                seenProductIds.add(prod.id);
+                matchedProducts.push(prod);
+            }
+        }
+    }
+
+    // 3) Fallback: exact product name match (>= 12 chars) if still no cards found
+    if (sender === 'bot' && matchedProducts.length === 0) {
+        const lowerText = text.toLowerCase();
+        for (const prod of allProducts) {
+            const name = (prod.name || '').trim().toLowerCase();
+            if (name.length >= 12 && lowerText.includes(name) && !seenProductIds.has(prod.id)) {
+                seenProductIds.add(prod.id);
+                matchedProducts.push(prod);
+                if (matchedProducts.length >= 5) break;
+            }
+        }
+    }
+
+    let productCardsHtml = '';
+    for (const prod of matchedProducts) {
+        const imgSrc = prod.imageUrl || '/images/no-image.svg';
+        const metaParts = [];
+        if (prod.gender) metaParts.push(prod.gender);
+        if (prod.size) {
+            const szList = String(prod.size).split(',').map(s => s.trim()).filter(Boolean);
+            const sizeText = szList.length > 4
+                ? `Size ${szList[0]}–${szList[szList.length - 1]}`
+                : `Size ${szList.join(', ')}`;
+            metaParts.push(sizeText);
+        }
+        if (prod.color) {
+            const cleanColors = Array.from(new Set(
+                String(prod.color)
+                    .split(',')
+                    .map(c => c.replace(/\s*\([A-Z0-9_-]{3,10}\)/gi, '').trim())
+                    .filter(Boolean)
+            ));
+            if (cleanColors.length > 0) {
+                const colorText = cleanColors.length > 2
+                    ? `${cleanColors.slice(0, 2).join(', ')} +${cleanColors.length - 2} màu`
+                    : cleanColors.join(', ');
+                metaParts.push(colorText);
+            }
+        }
+        const metaHtml = metaParts.length
+            ? `<div class="msg-card-meta">${metaParts.join(' · ')}</div>`
+            : '';
+
+        productCardsHtml += `
+            <div class="msg-card-product">
+                <img src="${imgSrc}" alt="${prod.name}" onerror="this.onerror=null;this.src='/images/no-image.svg';" onclick="showProductModal(${prod.id})" />
+                <div class="msg-card-info">
+                    <div class="msg-card-name" onclick="showProductModal(${prod.id})" title="${prod.name}">${prod.name}</div>
+                    ${metaHtml}
+                    <div class="msg-card-price">${prod.formattedPrice}</div>
+                </div>
+                <button type="button" class="msg-card-btn" onclick="addToCart(${prod.id})">+ Giỏ</button>
+            </div>
+        `;
+    }
+
     let cleanText = text.replace(regex, '').trim();
+    cleanText = cleanText.replace(/^\s*[-*•]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 
     // Q-53: Extract inline "(Nguồn: ...)" / "Nguồn: ..." citations and merge with backend RAG citations
     const citationsSet = new Set();
