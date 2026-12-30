@@ -965,8 +965,9 @@ namespace AIClothingConsultant.Web.Services
             var categories = new List<string>();
             if (lower.Contains("áo khoác") || lower.Contains("ao khoac") || lower.Contains("blazer") || lower.Contains("cardigan")) categories.Add("Áo khoác");
             if (Regex.IsMatch(lower, @"(?<!\p{L})(?:quần|quan|jeans|kaki)(?!\p{L})")) categories.Add("Quần");
-            if (Regex.IsMatch(lower, @"(?<!\p{L})(?:váy|vay|đầm|dam)(?!\p{L})")) categories.Add("Váy");
-            if (Regex.IsMatch(lower, @"(?<!\p{L})(?:bộ đồ|bo do|bộ quần áo|bo quan ao)(?!\p{L})")) categories.Add("Bộ");
+            if (lower.Contains("chân váy") || lower.Contains("chan vay")) categories.Add("Chân váy");
+            else if (Regex.IsMatch(lower, @"(?<!\p{L})(?:váy|vay|đầm|dam)(?!\p{L})")) categories.Add("Đầm");
+            if (Regex.IsMatch(lower, @"(?<!\p{L})(?:bộ đồ|bo do|bộ quần áo|bo quan ao|đồ mặc nhà|do mac nha|đồ bộ|do bo|pijama)(?!\p{L})")) categories.Add("Đồ mặc nhà");
             if (Regex.IsMatch(lower, @"(?<!\p{L})(?:áo|ao)(?!\p{L})") && !categories.Contains("Áo khoác")) categories.Add("Áo");
             categories = categories.Distinct().ToList();
             string? category = categories.Count > 0 ? categories[0] : null;
@@ -1013,7 +1014,7 @@ namespace AIClothingConsultant.Web.Services
             else if (lower.Contains("unisex")) gender = "Unisex";
             else if (Regex.IsMatch(lower, @"(?<!\p{L})(?:nữ|nu|chị|vợ|mẹ)(?!\p{L})")) gender = "Nữ";
             else if (Regex.IsMatch(lower, @"(?<!\p{L})(?:nam|anh|chồng|bố)(?!\p{L})")) gender = "Nam";
-            else if (!isKidsQuery && categories.Contains("Váy")) gender = "Nữ";
+            else if (!isKidsQuery && (categories.Contains("Đầm") || categories.Contains("Chân váy"))) gender = "Nữ";
             else if (ml != null && ml.Gender.Confidence >= 0.75 && !string.Equals(ml.Gender.Label, "None", StringComparison.OrdinalIgnoreCase))
             {
                 bool mlIsKids = string.Equals(ml.Gender.Label, "Bé gái", StringComparison.OrdinalIgnoreCase)
