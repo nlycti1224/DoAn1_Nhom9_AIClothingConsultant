@@ -77,10 +77,18 @@
 
 ---
 
-## 6. Demo & Minh chứng giao diện (Q-59 & Q-62)
+## 6. Demo, Thực nghiệm & Hồ sơ chốt cuối (Q-58 · Q-59 · Q-61 · Q-62 · Q-63)
 
 - **Ảnh chụp thực tế (6 màn hình chuẩn 1440×900):** xem trong [`03_Docs/demo_screenshots/`](03_Docs/demo_screenshots/)
   - `01_home_spu.png` · `02_filter.png` · `03_sku_variants.png` · `04_chat_rag_source.png` · `05_chat_multiturn_context.png` · `06_chat_refusal_q20.png`
 - **Báo cáo kiểm tra UI/ảnh:** [`03_Docs/UI_Check_Tuan9.md`](03_Docs/UI_Check_Tuan9.md)
 - **Video Demo dự phòng (3–5 phút):** [Demo_DuPhong.mp4 (Google Drive)](https://drive.google.com/file/d/1FgniaD0vPltOa7P-PSzF1_ppZKS4upho/view?usp=drivesdk)
-- **Benchmark thực nghiệm (`v0 → v5`):** [`04_Benchmark/ch4_comparisons.md`](04_Benchmark/ch4_comparisons.md) · [`04_Benchmark/log.csv`](04_Benchmark/log.csv)
+- **Benchmark & Chấm điểm độc lập (`v0 → v5`, 180 lượt thật, `temp=0`):**
+  - Log gốc: [`04_Benchmark/log.csv`](04_Benchmark/log.csv) · Tổng hợp Mục 4.1–4.4: [`04_Benchmark/ch4_comparisons.md`](04_Benchmark/ch4_comparisons.md)
+  - Giám khảo #2 (`Q-61`, Mạnh Linh): [`04_Benchmark/cham_diem_mlinh.xlsx`](04_Benchmark/cham_diem_mlinh.xlsx)
+  - Đối chiếu & điểm cuối (`Q-63`, Ngọc Ly): [`04_Benchmark/doi_chieu_cham_diem.xlsx`](04_Benchmark/doi_chieu_cham_diem.xlsx) · [`04_Benchmark/cham_diem_final.csv`](04_Benchmark/cham_diem_final.csv)
+  - **5 biểu đồ 300 DPI:** [`04_Benchmark/charts/`](04_Benchmark/charts/) (`chart1_tokens_stacked.png` · `chart2_latency.png` · `chart3_accuracy_context.png` · `chart4_heatmap_30q.png` · `chart5_pareto_token_accuracy.png`)
+- **Báo cáo Word 5 Chương & Slide thuyết trình (`Q-63`, tag `v1.0-final`):**
+  - Báo cáo `.docx`: [`03_Docs/BaoCao_DoAn1_Nhom9_VELOUR.docx`](03_Docs/BaoCao_DoAn1_Nhom9_VELOUR.docx) · [Google Drive](https://docs.google.com/document/d/1H2L6TylmY4ScV9SOoZmBTnuRwF5XipSc/edit?usp=drivesdk&ouid=107571936231715550727&rtpof=true&sd=true)
+  - Báo cáo `.pdf` (24 trang): [`03_Docs/BaoCao_DoAn1_Nhom9_VELOUR.pdf`](03_Docs/BaoCao_DoAn1_Nhom9_VELOUR.pdf) · [Google Drive](https://drive.google.com/file/d/1__ex732x8iWcs--nfkjn67aKp-L4EIr5/view?usp=drivesdk)
+  - Slide bảo vệ `.pptx` (12 slide): [`03_Docs/Slide_BaoVe_DoAn1_Nhom9_VELOUR.pptx`](03_Docs/Slide_BaoVe_DoAn1_Nhom9_VELOUR.pptx) · [Google Drive](https://docs.google.com/presentation/d/1o6330xsaVSoLDjUDQFyidcwLMP-gZ9Jf/edit?usp=drivesdk&ouid=107571936231715550727&rtpof=true&sd=true)
