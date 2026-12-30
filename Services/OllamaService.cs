@@ -92,7 +92,8 @@ namespace AIClothingConsultant.Web.Services
             string? Keyword,
             string? Gender,
             bool IsChubbyQuery,
-            bool HasSpecificStyleOrOccasion);
+            bool HasSpecificStyleOrOccasion,
+            bool IsKidsQuery);
 
         public OllamaService(
             HttpClient httpClient,
@@ -250,7 +251,8 @@ namespace AIClothingConsultant.Web.Services
                     {
                         Category = prevCriteria.Category,
                         Categories = prevCriteria.Categories.ToList(),
-                        Gender = prevCriteria.Gender
+                        Gender = prevCriteria.Gender,
+                        IsKidsQuery = criteria.IsKidsQuery || prevCriteria.IsKidsQuery
                     };
                 }
             }
@@ -315,6 +317,10 @@ namespace AIClothingConsultant.Web.Services
                 }
                 else if (useHybridSqlSku)
                 {
+                    bool excludeKids = !criteria.IsKidsQuery
+                        && !string.Equals(criteria.Gender, "Bé gái", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(criteria.Gender, "Bé trai", StringComparison.OrdinalIgnoreCase);
+
                     bool hasFilter = hasExplicitProductFilter || criteria.Gender != null;
                     if (hasFilter && criteria.Categories.Count > 1)
                     {
@@ -322,7 +328,7 @@ namespace AIClothingConsultant.Web.Services
                         var seenIds = new HashSet<int>();
                         foreach (var cat in criteria.Categories)
                         {
-                            var part = await _productService.SearchAsync(cat, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender);
+                            var part = await _productService.SearchAsync(cat, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender, excludeKids);
                             foreach (var p in part)
                                 if (seenIds.Add(p.Id)) merged.Add(p);
                         }
@@ -331,8 +337,14 @@ namespace AIClothingConsultant.Web.Services
                     else
                     {
                         matched = hasFilter
-                            ? await _productService.SearchAsync(criteria.Category, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender)
+                            ? await _productService.SearchAsync(criteria.Category, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender, excludeKids)
                             : await _productService.GetAllProductsAsync();
+                        if (!hasFilter && excludeKids)
+                        {
+                            matched = matched.Where(p =>
+                                !string.Equals(p.Gender, "Bé gái", StringComparison.OrdinalIgnoreCase)
+                                && !string.Equals(p.Gender, "Bé trai", StringComparison.OrdinalIgnoreCase)).ToList();
+                        }
                     }
 
                     if (useRerankAndVariants && matched.Count > 0)
@@ -965,6 +977,12 @@ namespace AIClothingConsultant.Web.Services
             if (underVnd.Success && int.TryParse(Regex.Replace(underVnd.Groups[1].Value, @"[.,]", ""), out int priceVal)) maxPrice = priceVal;
             var underK = Regex.Match(lower, @"(?:dưới|duoi|<|<=|tầm|khoảng)\s*(\d{2,4})\s*(?:k|nghìn|nghin)");
             if (!maxPrice.HasValue && underK.Success) maxPrice = int.Parse(underK.Groups[1].Value) * 1000;
+            var underTrieu = Regex.Match(lower, @"(?:dưới|duoi|<|<=|tầm|khoảng)\s*(\d+(?:[.,]\d+)?)\s*(?:triệu|trieu|tr)(?!\p{L})");
+            if (!maxPrice.HasValue && underTrieu.Success
+                && double.TryParse(underTrieu.Groups[1].Value.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double trVal))
+            {
+                maxPrice = (int)Math.Round(trVal * 1_000_000);
+            }
 
             string? keyword = null;
             foreach (var (k, kwVal) in new (string, string)[] { ("polo", "polo"), ("thun", "thun"), ("sơ mi", "sơ mi"), ("len", "len"), ("hoodie", "hoodie"), ("blazer", "blazer"), ("jeans", "jeans"), ("kaki", "kaki"), ("cotton", "cotton") })
@@ -972,16 +990,30 @@ namespace AIClothingConsultant.Web.Services
                 if (lower.Contains(k)) { keyword = kwVal; break; }
             }
 
+            bool hasAdultHeight = Regex.IsMatch(lower, @"(?<!\p{L})(?:1\s*m\s*[5-9]\d?|m\s*[5-9]\d?|1[5-9]\d\s*cm)(?!\p{L})");
+            bool isKidsQuery = !hasAdultHeight && (
+                lower.Contains("bé gái") || lower.Contains("be gai")
+                || lower.Contains("bé trai") || lower.Contains("be trai")
+                || Regex.IsMatch(lower, @"(?<!\p{L})(?:trẻ em|tre em|con nít|con nit|nhi đồng|thiếu nhi|em bé|em be|con gái|con gai|con trai|cho bé|cho be|bé nhà|be nha)(?!\p{L})")
+                || Regex.IsMatch(lower, @"\b([1-9]|1[0-3])\s*tuổi\b")
+            );
+
             string? gender = null;
             if (lower.Contains("bé gái") || lower.Contains("be gai")) gender = "Bé gái";
             else if (lower.Contains("bé trai") || lower.Contains("be trai")) gender = "Bé trai";
             else if (lower.Contains("unisex")) gender = "Unisex";
             else if (Regex.IsMatch(lower, @"(?<!\p{L})(?:nữ|nu|chị|vợ|mẹ)(?!\p{L})")) gender = "Nữ";
             else if (Regex.IsMatch(lower, @"(?<!\p{L})(?:nam|anh|chồng|bố)(?!\p{L})")) gender = "Nam";
+            else if (!isKidsQuery && categories.Contains("Váy")) gender = "Nữ";
             else if (ml != null && ml.Gender.Confidence >= 0.75 && !string.Equals(ml.Gender.Label, "None", StringComparison.OrdinalIgnoreCase))
-                gender = ml.Gender.Label;
+            {
+                bool mlIsKids = string.Equals(ml.Gender.Label, "Bé gái", StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(ml.Gender.Label, "Bé trai", StringComparison.OrdinalIgnoreCase);
+                if (isKidsQuery || !mlIsKids)
+                    gender = ml.Gender.Label;
+            }
 
-            return new SearchCriteria(category, categories, color, size, maxPrice, minPrice, keyword, gender, isChubby, hasStyle);
+            return new SearchCriteria(category, categories, color, size, maxPrice, minPrice, keyword, gender, isChubby, hasStyle, isKidsQuery);
         }
 
         private static string SanitizeAiResponse(string raw, HashSet<int> validIds, bool allowSpuTagStrip = false)
