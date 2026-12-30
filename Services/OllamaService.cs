@@ -350,9 +350,18 @@ namespace AIClothingConsultant.Web.Services
                     if (useRerankAndVariants && matched.Count > 0)
                     {
                         var semanticScores = _mlClassifier.RankProducts(rewrittenQuery);
-                        matched = matched
-                            .OrderByDescending(p => (recentChubbyContext ? ScoreChubbyFriendly(p) : 0) + semanticScores.GetValueOrDefault(p.Id, 0.0) * 10.0)
-                            .ThenBy(p => p.Price)
+                        bool wantsCheapest = Regex.IsMatch(
+                            (rewrittenQuery ?? "").ToLowerInvariant(),
+                            @"(?<!\p{L})(?:rẻ nhất|re nhat|rẻ hơn|re hon|giá rẻ|gia re|tiết kiệm|tiet kiem|bình dân|binh dan|sale|giảm giá|giam gia|giá tốt|gia tot)(?!\p{L})");
+
+                        var ordered = matched
+                            .OrderByDescending(p => (recentChubbyContext ? ScoreChubbyFriendly(p) : 0) + semanticScores.GetValueOrDefault(p.Id, 0.0) * 10.0);
+
+                        matched = (wantsCheapest
+                                ? ordered.ThenBy(p => p.Price)
+                                : criteria.MaxPrice.HasValue
+                                    ? ordered.ThenByDescending(p => p.Price)
+                                    : ordered.ThenBy(p => Math.Abs(p.Price - 400_000)))
                             .ToList();
                     }
 
