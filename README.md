@@ -82,5 +82,5 @@
 - **Ảnh chụp thực tế (6 màn hình chuẩn 1440×900):** xem trong [`03_Docs/demo_screenshots/`](03_Docs/demo_screenshots/)
   - `01_home_spu.png` · `02_filter.png` · `03_sku_variants.png` · `04_chat_rag_source.png` · `05_chat_multiturn_context.png` · `06_chat_refusal_q20.png`
 - **Báo cáo kiểm tra UI/ảnh:** [`03_Docs/UI_Check_Tuan9.md`](03_Docs/UI_Check_Tuan9.md)
-- **Video Demo dự phòng (3–5 phút):** `Demo_DuPhong.mp4` *(đã dựng cục bộ; dán link Google Drive nhóm bật công khai tại đây sau khi upload)*
+- **Video Demo dự phòng (3–5 phút):** [Demo_DuPhong.mp4 (Google Drive)](https://drive.google.com/file/d/1FgniaD0vPltOa7P-PSzF1_ppZKS4upho/view?usp=drivesdk)
 - **Benchmark thực nghiệm (`v0 → v5`):** [`04_Benchmark/ch4_comparisons.md`](04_Benchmark/ch4_comparisons.md) · [`04_Benchmark/log.csv`](04_Benchmark/log.csv)
