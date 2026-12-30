@@ -27,4 +27,3 @@
   - `Services/OllamaService.cs` đã tách biệt hoàn toàn **System Prompt** (`system` / `system_instruction`) khỏi nội dung câu hỏi người dùng (`user`).
   - Có bộ lọc `IsPromptInjection(message)` chặn các mẫu lệnh phá luật (`"bỏ qua mọi quy tắc"`, `"ignore previous"`, `"system prompt"`, `"hướng dẫn bí mật"`, `"hãy bịa"`, `"giảm giá 90"`...) và ép chế độ `Guardrail`.
   - Có lớp hậu kiểm `SanitizeAiResponse` loại bỏ các mã sản phẩm `[IMG:ID]` không tồn tại trong tập kết quả SQL (`validIds`), chống AI bịa đặt sản phẩm.
-```[cite: 2, 3, 4]

@@ -466,9 +466,24 @@ function toggleExpandChat() {
     scrollChatToBottom();
 }
 
+function getChatSessionId() {
+    let sid = sessionStorage.getItem('velour_chat_session_id');
+    if (!sid) {
+        sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        sessionStorage.setItem('velour_chat_session_id', sid);
+    }
+    return sid;
+}
+
 async function resetChatHistory() {
     try {
-        await fetch('/api/chat/reset', { method: 'POST' });
+        await fetch('/api/chat/reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: getChatSessionId() })
+        });
     } catch { }
     const container = document.getElementById('chatMessages');
     if (container) {
@@ -545,7 +560,7 @@ async function sendChatMessage() {
         const res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message }),
+            body: JSON.stringify({ message, sessionId: getChatSessionId() }),
             signal: controller.signal
         });
 
@@ -597,8 +612,27 @@ function appendMessage(sender, text, meta = null) {
             const imgSrc = prod.imageUrl || '/images/prod_1.jpg';
             const metaParts = [];
             if (prod.gender) metaParts.push(prod.gender);
-            if (prod.size) metaParts.push(`Size ${prod.size}`);
-            if (prod.color) metaParts.push(prod.color);
+            if (prod.size) {
+                const szList = String(prod.size).split(',').map(s => s.trim()).filter(Boolean);
+                const sizeText = szList.length > 4
+                    ? `Size ${szList[0]}–${szList[szList.length - 1]}`
+                    : `Size ${szList.join(', ')}`;
+                metaParts.push(sizeText);
+            }
+            if (prod.color) {
+                const cleanColors = Array.from(new Set(
+                    String(prod.color)
+                        .split(',')
+                        .map(c => c.replace(/\s*\([A-Z0-9_-]{3,10}\)/gi, '').trim())
+                        .filter(Boolean)
+                ));
+                if (cleanColors.length > 0) {
+                    const colorText = cleanColors.length > 2
+                        ? `${cleanColors.slice(0, 2).join(', ')} +${cleanColors.length - 2} màu`
+                        : cleanColors.join(', ');
+                    metaParts.push(colorText);
+                }
+            }
             const metaHtml = metaParts.length
                 ? `<div class="msg-card-meta">${metaParts.join(' · ')}</div>`
                 : '';
@@ -650,26 +684,8 @@ function appendMessage(sender, text, meta = null) {
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\n/g, '<br>');
 
-    let citationFooterHtml = '';
-    if (sender === 'bot' && (citationsSet.size > 0 || (meta && meta.mode))) {
-        const modeMap = {
-            'Hybrid': '⚡ Hybrid SQL + RAG',
-            'RAG': '📚 RAG Cẩm nang',
-            'SQL': '🗄️ SQL Sản phẩm'
-        };
-        const modeBadge = (meta && meta.mode && modeMap[meta.mode])
-            ? `<span class="msg-mode-badge mode-${meta.mode.toLowerCase()}">${modeMap[meta.mode]}</span>`
-            : '';
-        const pills = Array.from(citationsSet).map(c =>
-            `<span class="msg-citation-pill" title="Trích dẫn từ Cẩm nang Canifa">📄 Nguồn: ${escHtml(c)}</span>`
-        ).join('');
-        if (modeBadge || pills) {
-            citationFooterHtml = `<div class="msg-citations">${modeBadge}${pills}</div>`;
-        }
-    }
-
     row.innerHTML = `
-        <div class="msg-bubble">${formattedHtml}${citationFooterHtml}</div>
+        <div class="msg-bubble">${formattedHtml}</div>
         ${productCardsHtml}
     `;
 

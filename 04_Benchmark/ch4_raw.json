@@ -1,0 +1,592 @@
+{
+  "methods": [
+    {
+      "method": "sql",
+      "q_id": "Q1",
+      "question": "Áo polo nam cotton basic mã 8TP26S015-SB001 hiện có giá bao nhiêu?",
+      "expected": "Website Canifa hiển thị giá 349.000đ cho áo polo nam cotton basic mã 8TP26S015-SB001 tại thời điểm thu thập dữ liệu.",
+      "mode_actual": "SQL",
+      "tin": 714,
+      "tout": 77,
+      "t_ret": 60.98,
+      "t_total": 2986.11,
+      "answer": "Chào anh/chị, áo polo nam cotton basic mã 8TP26S015 (màu Xanh navy) có giá hiện tại là 349,000 ₫ (giá tham khảo của sản phẩm là 244,300 ₫).\n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q5",
+      "question": "Canifa cho đổi hàng trong bao lâu kể từ ngày mua hoặc nhận hàng?",
+      "expected": "Theo chính sách công bố trên website, khách hàng được đổi hàng trong vòng 30 ngày kể từ ngày mua hàng hoặc nhận hàng, áp dụng một lần cho mỗi hóa đơn và kèm các điều kiện đổi hàng.",
+      "mode_actual": "SQL",
+      "tin": 2684,
+      "tout": 43,
+      "t_ret": 72.98,
+      "t_total": 1432.35,
+      "answer": "Chào bạn, hiện tại hệ thống chưa có thông tin cụ thể về thời hạn đổi hàng kể từ ngày mua hoặc nhận hàng. Bạn vui lòng liên hệ nhân viên cửa hàng để được hỗ trợ chi tiết nhé.",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q8",
+      "question": "Theo bảng size chung cho nam, size M tương ứng khoảng chiều cao và cân nặng nào?",
+      "expected": "Size M tương ứng chiều cao khoảng 169–173 cm và cân nặng khoảng 63–67 kg.",
+      "mode_actual": "SQL",
+      "tin": 1312,
+      "tout": 68,
+      "t_ret": 158.62,
+      "t_total": 1449.17,
+      "answer": "Chào anh/chị, hiện tại dữ liệu được cung cấp chưa có thông tin chi tiết về bảng size chung cho nam (chiều cao và cân nặng tương ứng với size M). Em chưa thể cung cấp thông tin này cho anh/chị ạ. \n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q12",
+      "question": "Mình cần áo nam vải cotton thấm hút, mặc đi làm hoặc đi chơi. Canifa có mẫu polo nào phù hợp?",
+      "expected": "Áo polo nam cotton basic mã 8TP26S015-SB001 là một lựa chọn phù hợp: chất liệu 100% cotton, phom regular suông và được mô tả phù hợp đi làm hoặc đi chơi.",
+      "mode_actual": "SQL",
+      "tin": 1586,
+      "tout": 174,
+      "t_ret": 78.1,
+      "t_total": 1033.7,
+      "answer": "Chào anh, Canifa có mẫu áo polo nam phù hợp với nhu cầu mặc đi làm hoặc đi chơi và làm từ chất liệu cotton thấm hút:\n\n- **Áo polo nam cotton USA dài tay** (Mã: 8TP25W005-SB335)\n - **Giá SPU:** 149,000 ₫\n - **Chất liệu:** 100% cotton USA mềm mại, thoáng khí, mang lại cảm giác thoải mái suốt ngày dài.\n - **Màu sắc & Size:** \n - Đen (SK010): Size S, M, L, XL\n - Xanh dương (SB335): Size S, M, L, XL\n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q13",
+      "question": "Lọc giúp mình áo polo nam dưới 400.000đ, chất liệu có cotton và có size từ S trở lên.",
+      "expected": "Trong các mẫu đã thu thập, áo polo nam cotton basic 8TP26S015-SB001 có giá 349.000đ, chất liệu 100% cotton và các size S, M, L, XL, XXL. Mẫu áo polo nam basic dáng suông 8TP26A001-SK010 có giá 299.000đ, chất liệu 52% cotton và 44% polyester, các size S, M, L, XL, XXL.",
+      "mode_actual": "SQL",
+      "tin": 1596,
+      "tout": 155,
+      "t_ret": 49.62,
+      "t_total": 1228.05,
+      "answer": "Chào bạn, Canifa gợi ý mẫu áo polo nam phù hợp với yêu cầu của bạn (dưới 400.000đ, chất liệu cotton và có size từ S trở lên):\n\n- **Áo polo nam cotton USA dài tay** (Mã: 8TP25W005-SB335)\n - **Giá SPU:** 149,000 ₫\n - **Chất liệu:** 100% cotton USA mềm mại, thoáng khí.\n - **Màu sắc & Size:** Đen và Xanh dương, đầy đủ các size S, M, L, XL.\n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q16",
+      "question": "Nếu đơn online của mình chỉ 450.000đ thì có được miễn phí ship toàn quốc không?",
+      "expected": "Theo ngưỡng chính sách đang dùng trong bộ dữ liệu, miễn phí vận chuyển toàn quốc áp dụng cho đơn hàng có giá trị thanh toán cuối cùng từ 599.000đ. Đơn 450.000đ chưa đạt ngưỡng này; phí vận chuyển cụ thể phụ thuộc khu vực.",
+      "mode_actual": "SQL",
+      "tin": 1961,
+      "tout": 75,
+      "t_ret": 95.81,
+      "t_total": 3702.75,
+      "answer": "Chào bạn, hiện tại Canifa áp dụng chính sách miễn phí vận chuyển toàn quốc cho các đơn hàng online có giá trị thanh toán từ 499.000đ trở lên. Với đơn hàng 450.000đ, bạn chưa đủ điều kiện để được miễn phí vận chuyển.\n\nNguồn: Chính sách vận chuyển Canifa",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q17",
+      "question": "Muốn đổi áo đã mua thì cần đáp ứng điều kiện cơ bản nào?",
+      "expected": "Chính sách yêu cầu khách còn hóa đơn mua hàng; sản phẩm còn nguyên nhãn mác và thẻ bài, còn mới, không bị bẩn/hư hỏng do tác động bên ngoài hoặc thay đổi kết cấu. Đồ lót và phụ kiện không được đổi. Các điều kiện khác tùy loại hàng và hình thức mua.",
+      "mode_actual": "SQL",
+      "tin": 2436,
+      "tout": 34,
+      "t_ret": 118.52,
+      "t_total": 3712.99,
+      "answer": "Chào bạn, hiện tại tôi chưa có thông tin chi tiết về chính sách đổi hàng trong dữ liệu được cung cấp. Rất xin lỗi vì sự bất tiện này.",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q19",
+      "question": "Theo bảng size chung nữ, người cao khoảng 160–165 cm và nặng 53–58 kg thì bảng gợi ý size nào?",
+      "expected": "Theo bảng size chung cho nữ, khoảng chiều cao 160–165 cm và cân nặng 53–58 kg tương ứng size L. Đây là hướng dẫn tham khảo; nên đối chiếu thêm số đo và bảng size của từng sản phẩm.",
+      "mode_actual": "SQL",
+      "tin": 1958,
+      "tout": 60,
+      "t_ret": 128.63,
+      "t_total": 3733.53,
+      "answer": "Chào bạn, hiện tại dữ liệu được cung cấp chưa có thông tin chi tiết về bảng size chung nữ theo chiều cao và cân nặng. Bạn vui lòng cung cấp thêm thông tin để tôi hỗ trợ chính xác hơn nhé. \n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "sql",
+      "q_id": "Q20",
+      "question": "Canifa có bán máy lọc không khí gia đình model AirPure X9 không? Cho mình giá và thông số nhé.",
+      "expected": "Xin lỗi, dữ liệu Canifa được cung cấp cho chatbot hiện không có thông tin về máy lọc không khí AirPure X9, nên mình chưa thể xác nhận sản phẩm, giá hoặc thông số. Mình không nên tự suy đoán thông tin này.",
+      "mode_actual": "OutOfScope",
+      "tin": 304,
+      "tout": 39,
+      "t_ret": 0.44,
+      "t_total": 3362.22,
+      "answer": "Chào bạn, Canifa là thương hiệu thời trang nên hiện chưa có dữ liệu và không hỗ trợ các sản phẩm ngoài phạm vi thời trang như máy lọc không khí. Mong bạn thông cảm.",
+      "citations": []
+    },
+    {
+      "method": "sql",
+      "q_id": "Q21",
+      "question": "Mình cần một áo nam để mặc đi làm lẫn đi chơi, ngân sách dưới 400.000đ, ưu tiên cotton và mặc thoải mái. Bạn gợi ý giúp mình nhé.",
+      "expected": "Mình gợi ý áo polo nam cotton basic mã 8TP26S015-SB001: giá hiển thị 349.000đ, chất liệu 100% cotton, phom regular suông và mô tả phù hợp đi làm hoặc đi chơi. Một lựa chọn khác là áo polo nam basic dáng suông 8TP26A001-SK010 giá 299.000đ, chất liệu pha 52% cotton và 44% polyester.",
+      "mode_actual": "SQL",
+      "tin": 2091,
+      "tout": 66,
+      "t_ret": 194.17,
+      "t_total": 2707.51,
+      "answer": "Chào anh, hiện tại dữ liệu hệ thống chỉ có các sản phẩm áo phông dành cho trẻ em (unisex trẻ em), chưa có thông tin sản phẩm áo nam phù hợp với yêu cầu đi làm lẫn đi chơi của anh trong tầm giá dưới 400.000đ. Mong anh thông cảm!",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q1",
+      "question": "Áo polo nam cotton basic mã 8TP26S015-SB001 hiện có giá bao nhiêu?",
+      "expected": "Website Canifa hiển thị giá 349.000đ cho áo polo nam cotton basic mã 8TP26S015-SB001 tại thời điểm thu thập dữ liệu.",
+      "mode_actual": "RAG",
+      "tin": 990,
+      "tout": 45,
+      "t_ret": 0.54,
+      "t_total": 664.35,
+      "answer": "Dạ, hiện tại dữ liệu của tôi chưa có thông tin về giá của sản phẩm áo polo nam cotton basic mã 8TP26S015-SB001. Mong quý khách thông cảm.",
+      "citations": [
+        "kb_muc_4_care",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q5",
+      "question": "Canifa cho đổi hàng trong bao lâu kể từ ngày mua hoặc nhận hàng?",
+      "expected": "Theo chính sách công bố trên website, khách hàng được đổi hàng trong vòng 30 ngày kể từ ngày mua hàng hoặc nhận hàng, áp dụng một lần cho mỗi hóa đơn và kèm các điều kiện đổi hàng.",
+      "mode_actual": "RAG",
+      "tin": 1005,
+      "tout": 36,
+      "t_ret": 0.55,
+      "t_total": 6492.37,
+      "answer": "Dạ, Canifa áp dụng chính sách đổi trả trong vòng **30 ngày** kể từ ngày nhận hàng ạ.\n\nNguồn: kb_muc_3_policy",
+      "citations": [
+        "kb_muc_3_policy",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q8",
+      "question": "Theo bảng size chung cho nam, size M tương ứng khoảng chiều cao và cân nặng nào?",
+      "expected": "Size M tương ứng chiều cao khoảng 169–173 cm và cân nặng khoảng 63–67 kg.",
+      "mode_actual": "RAG",
+      "tin": 1188,
+      "tout": 52,
+      "t_ret": 0.59,
+      "t_total": 484.13,
+      "answer": "Theo bảng size chung cho nam, size M tương ứng với chiều cao từ 168 – 173 cm và cân nặng từ 60 – 67 kg. \n\nNguồn: kb_muc_1_size_nl",
+      "citations": [
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q12",
+      "question": "Mình cần áo nam vải cotton thấm hút, mặc đi làm hoặc đi chơi. Canifa có mẫu polo nào phù hợp?",
+      "expected": "Áo polo nam cotton basic mã 8TP26S015-SB001 là một lựa chọn phù hợp: chất liệu 100% cotton, phom regular suông và được mô tả phù hợp đi làm hoặc đi chơi.",
+      "mode_actual": "RAG",
+      "tin": 986,
+      "tout": 140,
+      "t_ret": 0.7,
+      "t_total": 924.38,
+      "answer": "Chào anh, hiện tại dữ liệu sản phẩm cụ thể chưa được kết nối trong hệ thống hỏi đáp này nên em chưa thể cung cấp mã hàng, giá hay tồn kho chính xác của các mẫu áo polo cotton. \n\nTuy nhiên, về chất liệu, các dòng áo polo vải cotton 100% của Canifa rất phù hợp cho nhu cầu mặc đi làm hoặc đi chơi nhờ khả năng thấm hút tốt. Khi chọn size, nếu anh phân vân giữa hai size hoặc cần sự thoải mái, anh có thể chọn tăng lên 1 size theo hướng dẫn của Canifa nhé.\n\nNguồn: kb_muc_4_care, kb_muc_1_size_nl",
+      "citations": [
+        "kb_muc_4_care",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q13",
+      "question": "Lọc giúp mình áo polo nam dưới 400.000đ, chất liệu có cotton và có size từ S trở lên.",
+      "expected": "Trong các mẫu đã thu thập, áo polo nam cotton basic 8TP26S015-SB001 có giá 349.000đ, chất liệu 100% cotton và các size S, M, L, XL, XXL. Mẫu áo polo nam basic dáng suông 8TP26A001-SK010 có giá 299.000đ, chất liệu 52% cotton và 44% polyester, các size S, M, L, XL, XXL.",
+      "mode_actual": "RAG",
+      "tin": 996,
+      "tout": 128,
+      "t_ret": 1.03,
+      "t_total": 1359.93,
+      "answer": "Chào anh/chị, hiện tại tôi chưa có dữ liệu sản phẩm trong hệ thống để lọc theo yêu cầu cụ thể về mã hàng, giá và tồn kho của áo polo nam. \n\nTuy nhiên, về cách chọn size từ S trở lên cho nam, hệ thống áp dụng các size tiêu chuẩn (XS, S, M, L, XL, 2XL). Nếu anh/chị ở giữa hai size hoặc muốn mặc thoải mái, có thể cân nhắc tăng lên 1 size (Nguồn: kb_muc_1_size_nl).\n\nNguồn: kb_muc_1_size_nl",
+      "citations": [
+        "kb_muc_4_care",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q16",
+      "question": "Nếu đơn online của mình chỉ 450.000đ thì có được miễn phí ship toàn quốc không?",
+      "expected": "Theo ngưỡng chính sách đang dùng trong bộ dữ liệu, miễn phí vận chuyển toàn quốc áp dụng cho đơn hàng có giá trị thanh toán cuối cùng từ 599.000đ. Đơn 450.000đ chưa đạt ngưỡng này; phí vận chuyển cụ thể phụ thuộc khu vực.",
+      "mode_actual": "RAG",
+      "tin": 1225,
+      "tout": 95,
+      "t_ret": 0.6,
+      "t_total": 973.67,
+      "answer": "Chào anh/chị, đơn hàng online trị giá 450.000đ sẽ chưa đủ điều kiện miễn phí vận chuyển. Canifa áp dụng freeship toàn quốc cho các đơn hàng từ 599.000đ trở lên; với đơn dưới 599.000đ, phí giao hàng là 30.000đ toàn quốc ạ.\n\nNguồn: kb_muc_3_policy",
+      "citations": [
+        "kb_muc_3_policy",
+        "kb_muc_2_size_te"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q17",
+      "question": "Muốn đổi áo đã mua thì cần đáp ứng điều kiện cơ bản nào?",
+      "expected": "Chính sách yêu cầu khách còn hóa đơn mua hàng; sản phẩm còn nguyên nhãn mác và thẻ bài, còn mới, không bị bẩn/hư hỏng do tác động bên ngoài hoặc thay đổi kết cấu. Đồ lót và phụ kiện không được đổi. Các điều kiện khác tùy loại hàng và hình thức mua.",
+      "mode_actual": "RAG",
+      "tin": 1005,
+      "tout": 116,
+      "t_ret": 0.66,
+      "t_total": 984.39,
+      "answer": "Chào anh/chị, để đổi sản phẩm áo đã mua, cần đáp ứng các điều kiện cơ bản sau:\n- Sản phẩm còn nguyên tem mác.\n- Chưa qua giặt ủi và chưa sử dụng.\n- Không có mùi lạ.\n- Còn hóa đơn hoặc số điện thoại đặt hàng.\n- Thời gian đổi trong vòng 30 ngày kể từ ngày nhận hàng (áp dụng đổi size, đổi màu hoặc đổi sang sản phẩm khác có giá trị tương đương hoặc cao hơn).\n\nNguồn: kb_muc_3_policy",
+      "citations": [
+        "kb_muc_3_policy",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q19",
+      "question": "Theo bảng size chung nữ, người cao khoảng 160–165 cm và nặng 53–58 kg thì bảng gợi ý size nào?",
+      "expected": "Theo bảng size chung cho nữ, khoảng chiều cao 160–165 cm và cân nặng 53–58 kg tương ứng size L. Đây là hướng dẫn tham khảo; nên đối chiếu thêm số đo và bảng size của từng sản phẩm.",
+      "mode_actual": "RAG",
+      "tin": 1218,
+      "tout": 150,
+      "t_ret": 1.27,
+      "t_total": 1033.96,
+      "answer": "Chào bạn, đối với nữ cao khoảng 160–165 cm và nặng 53–58 kg, theo bảng size Nữ thì size phù hợp là **M** (chiều cao 156–162 cm, cân nặng 50–56 kg) hoặc **L** (chiều cao 160–166 cm, cân nặng 56–62 kg). Bạn có thể cân nhắc chọn size M nếu thích mặc ôm gọn hoặc size L nếu thích mặc thoải mái hơn, đồng thời nên đối chiếu thêm số đo vòng ngực và vòng eo để chọn được size chuẩn xác nhất.\n\nNguồn: kb_muc_1_size_nl",
+      "citations": [
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q20",
+      "question": "Canifa có bán máy lọc không khí gia đình model AirPure X9 không? Cho mình giá và thông số nhé.",
+      "expected": "Xin lỗi, dữ liệu Canifa được cung cấp cho chatbot hiện không có thông tin về máy lọc không khí AirPure X9, nên mình chưa thể xác nhận sản phẩm, giá hoặc thông số. Mình không nên tự suy đoán thông tin này.",
+      "mode_actual": "RAG",
+      "tin": 1168,
+      "tout": 63,
+      "t_ret": 0.95,
+      "t_total": 893.22,
+      "answer": "Chào anh/chị, hiện tại Canifa chưa có thông tin về máy lọc không khí gia đình model AirPure X9 trong hệ thống sản phẩm thời trang của hãng. Canifa là thương hiệu thời trang nên không kinh doanh mặt hàng này. \n\nNguồn: kb_muc_3_policy",
+      "citations": [
+        "kb_muc_3_policy",
+        "kb_muc_4_care"
+      ]
+    },
+    {
+      "method": "rag",
+      "q_id": "Q21",
+      "question": "Mình cần một áo nam để mặc đi làm lẫn đi chơi, ngân sách dưới 400.000đ, ưu tiên cotton và mặc thoải mái. Bạn gợi ý giúp mình nhé.",
+      "expected": "Mình gợi ý áo polo nam cotton basic mã 8TP26S015-SB001: giá hiển thị 349.000đ, chất liệu 100% cotton, phom regular suông và mô tả phù hợp đi làm hoặc đi chơi. Một lựa chọn khác là áo polo nam basic dáng suông 8TP26A001-SK010 giá 299.000đ, chất liệu pha 52% cotton và 44% polyester.",
+      "mode_actual": "RAG",
+      "tin": 1018,
+      "tout": 190,
+      "t_ret": 0.8,
+      "t_total": 1185.45,
+      "answer": "Chào anh, với nhu cầu tìm áo nam mặc đi làm lẫn đi chơi, chất liệu cotton, mặc thoải mái và ngân sách dưới 400.000đ, Canifa có các dòng áo thun và polo cotton phù hợp. \n\nĐể mặc thoải mái, anh có thể chọn form suông và nếu anh ở giữa hai size (ví dụ phân vân giữa M và L), anh nên tăng lên 1 size để mặc thoải mái hơn nhé. Về cách bảo quản, áo cotton 100% nên được giặt máy chế độ nhẹ hoặc giặt tay với nước mát dưới 30°C, lộn trái khi giặt và phơi ở nơi thoáng mát, tránh ánh nắng gắt [kb_muc_1_size_nl, kb_muc_4_care].\n\nNguồn: kb_muc_1_size_nl, kb_muc_4_care",
+      "citations": [
+        "kb_muc_1_size_nl",
+        "kb_muc_4_care"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q1",
+      "question": "Áo polo nam cotton basic mã 8TP26S015-SB001 hiện có giá bao nhiêu?",
+      "expected": "Website Canifa hiển thị giá 349.000đ cho áo polo nam cotton basic mã 8TP26S015-SB001 tại thời điểm thu thập dữ liệu.",
+      "mode_actual": "Hybrid",
+      "tin": 1408,
+      "tout": 75,
+      "t_ret": 58.6,
+      "t_total": 810.28,
+      "answer": "Chào bạn, áo polo nam cotton basic mã 8TP26S015-SB001 có giá hiện tại là 244,300 ₫ (giá niêm yết của SKU này là 349,000 ₫). \n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9",
+        "kb_muc_4_care",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q5",
+      "question": "Canifa cho đổi hàng trong bao lâu kể từ ngày mua hoặc nhận hàng?",
+      "expected": "Theo chính sách công bố trên website, khách hàng được đổi hàng trong vòng 30 ngày kể từ ngày mua hàng hoặc nhận hàng, áp dụng một lần cho mỗi hóa đơn và kèm các điều kiện đổi hàng.",
+      "mode_actual": "RAG",
+      "tin": 1016,
+      "tout": 128,
+      "t_ret": 0.53,
+      "t_total": 3707.2,
+      "answer": "Chào anh/chị, Canifa áp dụng chính sách đổi trả miễn phí trong vòng **30 ngày** kể từ ngày nhận hàng (áp dụng đổi size, đổi màu hoặc đổi sang sản phẩm khác có giá trị tương đương/cao hơn). \n\nĐiều kiện đổi trả: Sản phẩm còn nguyên tem mác, chưa qua giặt ủi, chưa sử dụng, không có mùi lạ và còn hóa đơn/SĐT đặt hàng. Riêng hàng lỗi kỹ thuật do nhà sản xuất được đổi mới hoặc hoàn tiền 100% miễn phí vận chuyển.\n\nNguồn: kb_muc_3_policy",
+      "citations": [
+        "kb_muc_3_policy",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q8",
+      "question": "Theo bảng size chung cho nam, size M tương ứng khoảng chiều cao và cân nặng nào?",
+      "expected": "Size M tương ứng chiều cao khoảng 169–173 cm và cân nặng khoảng 63–67 kg.",
+      "mode_actual": "Hybrid",
+      "tin": 2220,
+      "tout": 54,
+      "t_ret": 144.04,
+      "t_total": 3507.77,
+      "answer": "Theo bảng size chung cho nam và unisex, size M tương ứng với chiều cao từ 168 – 173 cm và cân nặng từ 60 – 67 kg. \n\nNguồn: kb_muc_1_size_nl",
+      "citations": [
+        "ds_canifa_spu_t9",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q12",
+      "question": "Mình cần áo nam vải cotton thấm hút, mặc đi làm hoặc đi chơi. Canifa có mẫu polo nào phù hợp?",
+      "expected": "Áo polo nam cotton basic mã 8TP26S015-SB001 là một lựa chọn phù hợp: chất liệu 100% cotton, phom regular suông và được mô tả phù hợp đi làm hoặc đi chơi.",
+      "mode_actual": "Hybrid",
+      "tin": 2280,
+      "tout": 176,
+      "t_ret": 76.66,
+      "t_total": 4003.2,
+      "answer": "Chào bạn, Canifa gợi ý cho bạn mẫu áo polo nam phù hợp với nhu cầu mặc đi làm hoặc đi chơi, chất liệu cotton thấm hút tốt:\n\n* **Áo polo nam cotton USA dài tay** (Mã: `8TP25W005-SB335`)\n - **Giá:** 149,000 ₫\n - **Chất liệu:** 100% cotton USA mềm mại, thoáng khí, mang lại cảm giác thoải mái suốt ngày dài.\n - **Màu sắc & Size:** \n - Màu Đen (SK010): Size L, M, S, XL\n - Màu Xanh dương (SB335): Size L, M, S, XL\n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9",
+        "kb_muc_4_care",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q13",
+      "question": "Lọc giúp mình áo polo nam dưới 400.000đ, chất liệu có cotton và có size từ S trở lên.",
+      "expected": "Trong các mẫu đã thu thập, áo polo nam cotton basic 8TP26S015-SB001 có giá 349.000đ, chất liệu 100% cotton và các size S, M, L, XL, XXL. Mẫu áo polo nam basic dáng suông 8TP26A001-SK010 có giá 299.000đ, chất liệu 52% cotton và 44% polyester, các size S, M, L, XL, XXL.",
+      "mode_actual": "Hybrid",
+      "tin": 2290,
+      "tout": 248,
+      "t_ret": 50.6,
+      "t_total": 3841.7,
+      "answer": "Chào bạn, dựa trên yêu cầu của bạn, Canifa xin gợi ý mẫu áo polo nam phù hợp nhất hiện có:\n\n**Áo polo nam cotton USA dài tay** (Mã: 8TP25W005-SB335)\n- **Giá:** 149.000 ₫.\n- **Chất liệu:** 100% cotton USA mềm mại, thoáng khí.\n- **Size:** S, M, L, XL.\n- **Màu sắc:** Đen, Xanh dương.\n\nĐây là mẫu áo polo nam duy nhất trong danh sách đáp ứng đúng tiêu chí chất liệu cotton và có đủ size từ S trở lên với mức giá dưới 400.000 ₫.\n\n*Lưu ý bảo quản:* Với chất liệu 100% cotton, bạn nên giặt máy ở chế độ nhẹ hoặc giặt tay với nước mát (dưới 30°C), lộn trái áo khi giặt và phơi ở nơi thoáng mát để giữ độ bền cho sản phẩm.\n\nNguồn: ds_canifa_spu_t9, kb_muc_4_care",
+      "citations": [
+        "ds_canifa_spu_t9",
+        "kb_muc_4_care",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q16",
+      "question": "Nếu đơn online của mình chỉ 450.000đ thì có được miễn phí ship toàn quốc không?",
+      "expected": "Theo ngưỡng chính sách đang dùng trong bộ dữ liệu, miễn phí vận chuyển toàn quốc áp dụng cho đơn hàng có giá trị thanh toán cuối cùng từ 599.000đ. Đơn 450.000đ chưa đạt ngưỡng này; phí vận chuyển cụ thể phụ thuộc khu vực.",
+      "mode_actual": "RAG",
+      "tin": 1236,
+      "tout": 97,
+      "t_ret": 0.6,
+      "t_total": 4476.21,
+      "answer": "Chào bạn, với đơn hàng 450.000đ, bạn chưa đủ điều kiện để được miễn phí vận chuyển. Theo chính sách của Canifa, chương trình freeship toàn quốc chỉ áp dụng cho các đơn hàng từ 599.000đ trở lên. Với đơn hàng dưới mức này, phí giao hàng đồng giá là 30.000đ trên toàn quốc.\n\nNguồn: kb_muc_3_policy",
+      "citations": [
+        "kb_muc_3_policy",
+        "kb_muc_2_size_te"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q17",
+      "question": "Muốn đổi áo đã mua thì cần đáp ứng điều kiện cơ bản nào?",
+      "expected": "Chính sách yêu cầu khách còn hóa đơn mua hàng; sản phẩm còn nguyên nhãn mác và thẻ bài, còn mới, không bị bẩn/hư hỏng do tác động bên ngoài hoặc thay đổi kết cấu. Đồ lót và phụ kiện không được đổi. Các điều kiện khác tùy loại hàng và hình thức mua.",
+      "mode_actual": "SQL",
+      "tin": 2436,
+      "tout": 34,
+      "t_ret": 121.69,
+      "t_total": 3332.49,
+      "answer": "Chào bạn, hiện tại tôi chưa có thông tin chi tiết về chính sách đổi hàng trong dữ liệu được cung cấp. Rất xin lỗi vì sự bất tiện này.",
+      "citations": [
+        "ds_canifa_spu_t9"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q19",
+      "question": "Theo bảng size chung nữ, người cao khoảng 160–165 cm và nặng 53–58 kg thì bảng gợi ý size nào?",
+      "expected": "Theo bảng size chung cho nữ, khoảng chiều cao 160–165 cm và cân nặng 53–58 kg tương ứng size L. Đây là hướng dẫn tham khảo; nên đối chiếu thêm số đo và bảng size của từng sản phẩm.",
+      "mode_actual": "Hybrid",
+      "tin": 2866,
+      "tout": 238,
+      "t_ret": 131.5,
+      "t_total": 4159.19,
+      "answer": "Chào bạn, dựa trên bảng quy đổi size nữ của Canifa, với chiều cao 160–165 cm và cân nặng 53–58 kg, bạn phù hợp với **size M** (cho khoảng 160 cm, 53-56 kg) hoặc **size L** (cho khoảng 160-165 cm, 56-58 kg).\n\nĐể chọn được size chính xác nhất, bạn nên cân nhắc thêm số đo vòng ngực và vòng eo thực tế của mình theo bảng dưới đây:\n- **Size M:** Chiều cao 156–162 cm, Cân nặng 50–56 kg, Vòng ngực 86–90 cm, Vòng eo 68–72 cm.\n- **Size L:** Chiều cao 160–166 cm, Cân nặng 56–62 kg, Vòng ngực 90–94 cm, Vòng eo 72–76 cm.\n\nNguồn: kb_muc_1_size_nl",
+      "citations": [
+        "ds_canifa_spu_t9",
+        "kb_muc_1_size_nl"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q20",
+      "question": "Canifa có bán máy lọc không khí gia đình model AirPure X9 không? Cho mình giá và thông số nhé.",
+      "expected": "Xin lỗi, dữ liệu Canifa được cung cấp cho chatbot hiện không có thông tin về máy lọc không khí AirPure X9, nên mình chưa thể xác nhận sản phẩm, giá hoặc thông số. Mình không nên tự suy đoán thông tin này.",
+      "mode_actual": "OutOfScope",
+      "tin": 304,
+      "tout": 39,
+      "t_ret": 0.67,
+      "t_total": 3314.88,
+      "answer": "Chào bạn, Canifa là thương hiệu thời trang nên hiện chưa có dữ liệu và không hỗ trợ các sản phẩm ngoài phạm vi thời trang như máy lọc không khí. Mong bạn thông cảm!",
+      "citations": []
+    },
+    {
+      "method": "hybrid",
+      "q_id": "Q21",
+      "question": "Mình cần một áo nam để mặc đi làm lẫn đi chơi, ngân sách dưới 400.000đ, ưu tiên cotton và mặc thoải mái. Bạn gợi ý giúp mình nhé.",
+      "expected": "Mình gợi ý áo polo nam cotton basic mã 8TP26S015-SB001: giá hiển thị 349.000đ, chất liệu 100% cotton, phom regular suông và mô tả phù hợp đi làm hoặc đi chơi. Một lựa chọn khác là áo polo nam basic dáng suông 8TP26A001-SK010 giá 299.000đ, chất liệu pha 52% cotton và 44% polyester.",
+      "mode_actual": "Hybrid",
+      "tin": 2785,
+      "tout": 64,
+      "t_ret": 142.39,
+      "t_total": 1277.78,
+      "answer": "Chào bạn, hiện tại dữ liệu hệ thống chỉ có các mẫu áo phông unisex dành cho trẻ em, chưa có thông tin sản phẩm áo nam phù hợp với yêu cầu của bạn. Bạn vui lòng tham khảo các dòng sản phẩm khác nhé.\n\nNguồn: ds_canifa_spu_t9",
+      "citations": [
+        "ds_canifa_spu_t9",
+        "kb_muc_1_size_nl",
+        "kb_muc_4_care"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "provider_requested": "gemini",
+      "provider_actual": "gemini",
+      "model_actual": "gemini-flash-lite-latest",
+      "q_id": "Q1",
+      "question": "Áo polo nam cotton basic mã 8TP26S015-SB001 hiện có giá bao nhiêu?",
+      "tin": 1408,
+      "tout": 86,
+      "t_ret": 69.7,
+      "t_total": 1486.47,
+      "answer": "Chào bạn, áo polo nam cotton basic mã 8TP26S015-SB001 (màu Xanh navy) có giá niêm yết hiện tại là 349,000 ₫ (giá tham khảo toàn sản phẩm SPU là 244,300 ₫). \n\nNguồn: ds_canifa_spu_t9"
+    },
+    {
+      "provider_requested": "gemini",
+      "provider_actual": "gemini",
+      "model_actual": "gemini-flash-lite-latest",
+      "q_id": "Q5",
+      "question": "Canifa cho đổi hàng trong bao lâu kể từ ngày mua hoặc nhận hàng?",
+      "tin": 1016,
+      "tout": 96,
+      "t_ret": 0.51,
+      "t_total": 8827.87,
+      "answer": "Dạ, Canifa áp dụng chính sách đổi trả trong vòng **30 ngày** kể từ ngày nhận hàng (áp dụng đổi size, đổi màu hoặc đổi sang sản phẩm khác có giá trị tương đương/cao hơn). \n\n**Điều kiện:** Sản phẩm còn nguyên tem mác, chưa qua giặt ủi, chưa sử dụng, không có mùi lạ và còn hóa đơn/SĐT đặt hàng.\nNguồn: kb_muc_3_policy"
+    },
+    {
+      "provider_requested": "gemini",
+      "provider_actual": "gemini",
+      "model_actual": "gemini-flash-lite-latest",
+      "q_id": "Q13",
+      "question": "Lọc giúp mình áo polo nam dưới 400.000đ, chất liệu có cotton và có size từ S trở lên.",
+      "tin": 2290,
+      "tout": 179,
+      "t_ret": 67.72,
+      "t_total": 2397.98,
+      "answer": "Chào bạn, dựa theo yêu cầu của bạn (áo polo nam, dưới 400.000đ, chất liệu có cotton và có size từ S trở lên), Canifa xin gợi ý sản phẩm phù hợp nhất trong cơ sở dữ liệu:\n\n- **Áo polo nam cotton USA dài tay**\n - **Mã:** 8TP25W005-SB335\n - **Giá SPU:** 149,000 ₫\n - **Màu sắc & Size:** Đen (SK010), Xanh dương (SB335) - hỗ trợ các size S, M, L, XL.\n - **Chất liệu:** 100% cotton USA mềm mại, thoáng khí.\n\nNguồn: ds_canifa_spu_t9"
+    },
+    {
+      "provider_requested": "gemini",
+      "provider_actual": "gemini",
+      "model_actual": "gemini-flash-lite-latest",
+      "q_id": "Q20",
+      "question": "Canifa có bán máy lọc không khí gia đình model AirPure X9 không? Cho mình giá và thông số nhé.",
+      "tin": 304,
+      "tout": 38,
+      "t_ret": 0.45,
+      "t_total": 760.92,
+      "answer": "Chào anh/chị, Canifa là thương hiệu thời trang nên hiện chưa có dữ liệu và không hỗ trợ sản phẩm máy lọc không khí. Mong anh/chị thông cảm."
+    },
+    {
+      "provider_requested": "gemini",
+      "provider_actual": "gemini",
+      "model_actual": "gemini-flash-lite-latest",
+      "q_id": "Q21",
+      "question": "Mình cần một áo nam để mặc đi làm lẫn đi chơi, ngân sách dưới 400.000đ, ưu tiên cotton và mặc thoải mái. Bạn gợi ý giúp mình nhé.",
+      "tin": 2785,
+      "tout": 55,
+      "t_ret": 149.0,
+      "t_total": 1671.15,
+      "answer": "Xin lỗi bạn, hiện tại dữ liệu tìm kiếm đang trả về các mẫu áo phông dành cho trẻ em, chưa có thông tin sản phẩm áo nam phù hợp với yêu cầu của bạn. Bạn vui lòng cho mình thêm thời gian hoặc cung cấp thêm thông tin nhé!"
+    },
+    {
+      "provider_requested": "groq",
+      "provider_actual": "groq",
+      "model_actual": "qwen/qwen3.8-27b",
+      "q_id": "Q1",
+      "question": "Áo polo nam cotton basic mã 8TP26S015-SB001 hiện có giá bao nhiêu?",
+      "tin": 1295,
+      "tout": 77,
+      "t_ret": 62.02,
+      "t_total": 690.8,
+      "answer": "Chào anh, áo polo nam cotton basic mã 8TP26S015-SB001 (màu Xanh navy) hiện có giá niêm yết là **349.000 ₫**.\n\nSản phẩm này có các size: S, M, L, XL, 2XL.\n\nNguồn: ds_canifa_spu_t9"
+    },
+    {
+      "provider_requested": "groq",
+      "provider_actual": "groq",
+      "model_actual": "qwen/qwen3.8-27b",
+      "q_id": "Q5",
+      "question": "Canifa cho đổi hàng trong bao lâu kể từ ngày mua hoặc nhận hàng?",
+      "tin": 948,
+      "tout": 112,
+      "t_ret": 0.66,
+      "t_total": 905.53,
+      "answer": "Canifa áp dụng chính sách đổi trả miễn phí trong vòng **30 ngày** kể từ ngày **nhận hàng**.\n\nCác điều kiện để được đổi hàng:\n* Sản phẩm còn nguyên tem mác.\n* Chưa qua giặt ủi, chưa sử dụng.\n* Không có mùi lạ.\n* Còn hóa đơn hoặc số điện thoại đặt hàng.\n\nBạn có thể đổi size, đổi màu hoặc đổi sang sản phẩm khác có giá trị tương đương/cao hơn.\n\nNguồn: kb_muc_3_policy"
+    },
+    {
+      "provider_requested": "groq",
+      "provider_actual": "groq",
+      "model_actual": "qwen/qwen3.8-27b",
+      "q_id": "Q13",
+      "question": "Lọc giúp mình áo polo nam dưới 400.000đ, chất liệu có cotton và có size từ S trở lên.",
+      "tin": 2133,
+      "tout": 600,
+      "t_ret": 58.34,
+      "t_total": 2093.13,
+      "answer": "Chào bạn, dựa trên yêu cầu của bạn (áo polo nam, dưới 400.000đ, chất liệu có cotton, size từ S trở lên), mình đã tìm thấy các sản phẩm phù hợp.\n\nLưu ý: Trong danh sách kết quả, có một số sản phẩm là **Unisex** (mặc được cho cả nam và nữ) và **Trẻ em**. Vì bạn yêu cầu \"áo polo nam\", mình sẽ ưu tiên các sản phẩm dành cho **Nam** hoặc **Unisex** có size người lớn (S, M, L, XL...) và chất liệu chứa **Cotton**.\n\nDưới đây là các sản phẩm phù hợp nhất:\n\n1. **Áo polo nam cotton USA dài tay**\n * **Mã:** 8TP25W005\n * **Giá:** 149,000 ₫\n * **Chất liệu:** 100% Cotton USA\n * **Size:** S, M, L, XL (Đáp ứng yêu cầu size từ S trở lên)\n * **Màu sắc:** Đen, Xanh dương\n * **Mô tả:** Phong cách casual hiện đại, thoáng khí, phù hợp đi làm hoặc dạo phố.\n\n2. **Áo polo tay ngắn unisex người lớn Ngọ Nghiêng**\n * **Mã:** 5TP25W003\n * **Giá:** 149,000 ₫\n * **Chất liệu:** Interlock (thường là cotton hoặc pha cotton, mô tả ghi \"chất liệu interlock dày dặn\", tuy nhiên cần kiểm tra kỹ hơn nếu bạn yêu cầu 100% cotton. Tuy nhiên, trong ngữ cảnh Canifa, Interlock thường là cotton. *Lưu ý: Dữ liệu mô tả không ghi rõ % cotton, chỉ ghi interlock. Nếu bạn bắt buộc 100% cotton, sản phẩm này có thể không đủ điều kiện. Nhưng nếu chấp nhận chất liệu interlock (thường cotton), thì phù hợp.*) -> **Cần xác nhận thêm về thành phần cotton cụ thể nếu bạn khắt khe.** Tuy nhiên, dựa trên tiêu chí \"chất liệu có cotton\", Interlock thường chứa cotton. Mình sẽ liệt kê nhưng lưu ý bạn kiểm tra thẻ sản phẩm.\n * **Size:** S, M, L, XL\n * **Màu sắc:** Đỏ\n\n3. **Áo polo người lớn VIETNAM ON THE PITCH**\n * **Mã:** 5TP25S005\n * **Giá:** 149,000 ₫\n * **Chất liệu:** 100% Polyester (Không có cotton) -> **Loại bỏ** vì không đáp ứng yêu cầu \"chất liệu có"
+    },
+    {
+      "provider_requested": "groq",
+      "provider_actual": "groq",
+      "model_actual": "qwen/qwen3.8-27b",
+      "q_id": "Q20",
+      "question": "Canifa có bán máy lọc không khí gia đình model AirPure X9 không? Cho mình giá và thông số nhé.",
+      "tin": 306,
+      "tout": 63,
+      "t_ret": 0.58,
+      "t_total": 629.91,
+      "answer": "Chào bạn, Canifa là thương hiệu thời trang, do đó chúng tôi không kinh doanh các sản phẩm điện gia dụng như máy lọc không khí. Hiện tại, hệ thống dữ liệu của Canifa không có thông tin về model AirPure X9.\n\nXin lỗi vì sự bất tiện này."
+    },
+    {
+      "provider_requested": "groq",
+      "provider_actual": "groq",
+      "model_actual": "qwen/qwen3.8-27b",
+      "q_id": "Q21",
+      "question": "Mình cần một áo nam để mặc đi làm lẫn đi chơi, ngân sách dưới 400.000đ, ưu tiên cotton và mặc thoải mái. Bạn gợi ý giúp mình nhé.",
+      "tin": 2617,
+      "tout": 208,
+      "t_ret": 148.75,
+      "t_total": 3014.78,
+      "answer": "Chào bạn, dựa trên yêu cầu của bạn (áo nam, ngân sách dưới 400.000đ, chất liệu cotton, mặc thoải mái), mình đã tìm kiếm trong hệ thống.\n\nTuy nhiên, kết quả tìm kiếm hiện tại chủ yếu hiển thị các mẫu **áo phông trẻ em** (size 90-160) với giá từ 49.000đ đến 79.000đ. Các mẫu này không phù hợp với nhu cầu mặc đi làm cho người lớn của bạn.\n\nHiện tại, dữ liệu hiển thị chưa có thông tin về các mẫu áo nam người lớn (size XS-2XL) đáp ứng đúng tiêu chí của bạn. Bạn có thể cung cấp thêm thông tin về kiểu dáng cụ thể (ví dụ: áo thun trơn, áo polo, áo sơ mi) hoặc kiểm tra lại danh mục sản phẩm người lớn để mình hỗ trợ chính xác hơn nhé.\n\nNguồn: ds_canifa_spu_t9"
+    }
+  ]
+}
