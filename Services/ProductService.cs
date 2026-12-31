@@ -118,15 +118,19 @@ public class ProductService
     /// Chống SQL Injection tuyệt đối; tham số NULL = bỏ qua.
     /// </summary>
     public async Task<List<Product>> SearchAsync(
-        string? category, string? color, string? size, int? maxPrice, int? minPrice = null, string? keyword = null, string? gender = null, bool excludeKids = false)
+        string? category, string? color, string? size, int? maxPrice, int? minPrice = null, string? keyword = null, string? gender = null, bool excludeKids = false, bool sortPriceDesc = false)
     {
         if (string.IsNullOrWhiteSpace(_connStr))
-            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword, gender, excludeKids);
+            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword, gender, excludeKids, sortPriceDesc);
+
+        string? keywordAlt = null;
+        if (string.Equals(keyword?.Trim(), "thun", StringComparison.OrdinalIgnoreCase)) keywordAlt = "phông";
+        else if (string.Equals(keyword?.Trim(), "phông", StringComparison.OrdinalIgnoreCase)) keywordAlt = "thun";
 
         try
         {
             const string sql = @"
-                SELECT TOP 80
+                SELECT TOP 200
                     p.ProductId,
                     p.Name,
                     p.Category,
@@ -155,7 +159,11 @@ public class ProductService
                   AND (@MinPrice IS NULL OR p.BasePrice >= @MinPrice)
                   AND (@Keyword  IS NULL OR p.Name LIKE N'%' + @Keyword + N'%'
                                          OR p.Description LIKE N'%' + @Keyword + N'%'
-                                         OR p.SourceUrl LIKE N'%' + @Keyword + N'%')
+                                         OR p.SourceUrl LIKE N'%' + @Keyword + N'%'
+                                         OR (@KeywordAlt IS NOT NULL AND (
+                                                p.Name LIKE N'%' + @KeywordAlt + N'%'
+                                             OR p.Description LIKE N'%' + @KeywordAlt + N'%'
+                                             OR p.SourceUrl LIKE N'%' + @KeywordAlt + N'%')))
                   AND (@Gender   IS NULL OR p.Gender = @Gender
                                          OR (@Gender IN (N'Nữ', N'Nam') AND p.Gender = N'Unisex'))
                   AND (@ExcludeKids = 0 OR (p.Gender NOT IN (N'Bé gái', N'Bé trai')
@@ -171,7 +179,10 @@ public class ProductService
                                                  OR (UPPER(@Size) = N'XXL' AND UPPER(pv.Size) = N'2XL')
                                                  OR (UPPER(@Size) = N'2XL' AND UPPER(pv.Size) = N'XXL'))
                        ))
-                ORDER BY p.BasePrice ASC, TRY_CAST(p.ProductId AS INT), p.ProductId;";
+                ORDER BY
+                    CASE WHEN @SortPriceDesc = 1 THEN p.BasePrice ELSE 0 END DESC,
+                    CASE WHEN @SortPriceDesc = 0 THEN p.BasePrice ELSE 0 END ASC,
+                    TRY_CAST(p.ProductId AS INT), p.ProductId;";
 
             await using var conn = new SqlConnection(_connStr);
             await using var cmd = new SqlCommand(sql, conn);
@@ -181,14 +192,16 @@ public class ProductService
             cmd.Parameters.Add("@MaxPrice", System.Data.SqlDbType.Int).Value = maxPrice.HasValue ? maxPrice.Value : DBNull.Value;
             cmd.Parameters.Add("@MinPrice", System.Data.SqlDbType.Int).Value = minPrice.HasValue ? minPrice.Value : DBNull.Value;
             cmd.Parameters.Add("@Keyword", System.Data.SqlDbType.NVarChar, 100).Value = string.IsNullOrWhiteSpace(keyword) ? DBNull.Value : keyword.Trim();
+            cmd.Parameters.Add("@KeywordAlt", System.Data.SqlDbType.NVarChar, 100).Value = string.IsNullOrWhiteSpace(keywordAlt) ? DBNull.Value : keywordAlt;
             cmd.Parameters.Add("@Gender", System.Data.SqlDbType.NVarChar, 30).Value = string.IsNullOrWhiteSpace(gender) ? DBNull.Value : gender.Trim();
             cmd.Parameters.Add("@ExcludeKids", System.Data.SqlDbType.Bit).Value = excludeKids;
+            cmd.Parameters.Add("@SortPriceDesc", System.Data.SqlDbType.Bit).Value = sortPriceDesc;
             return await ReadSpuAllAsync(cmd);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "SQL SPU-SKU SearchAsync unavailable. Falling back to Canifa CSV.");
-            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword, gender, excludeKids);
+            return FilterInMemory(LoadFallbackFromCsv(), category, color, size, maxPrice, minPrice, keyword, gender, excludeKids, sortPriceDesc);
         }
     }
 
@@ -362,9 +375,13 @@ public class ProductService
     }
 
     private static List<Product> FilterInMemory(
-        List<Product> source, string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword, string? gender = null, bool excludeKids = false)
+        List<Product> source, string? category, string? color, string? size, int? maxPrice, int? minPrice, string? keyword, string? gender = null, bool excludeKids = false, bool sortPriceDesc = false)
     {
-        return source
+        string? keywordAlt = null;
+        if (string.Equals(keyword?.Trim(), "thun", StringComparison.OrdinalIgnoreCase)) keywordAlt = "phông";
+        else if (string.Equals(keyword?.Trim(), "phông", StringComparison.OrdinalIgnoreCase)) keywordAlt = "thun";
+
+        var filtered = source
             .Where(p => (string.IsNullOrWhiteSpace(category) || p.Category.Contains(category, StringComparison.OrdinalIgnoreCase))
                      && (string.IsNullOrWhiteSpace(color) || p.Color.Contains(color, StringComparison.OrdinalIgnoreCase))
                      && (string.IsNullOrWhiteSpace(size) || p.Size.Split(',', StringSplitOptions.TrimEntries).Any(s => string.Equals(s, size, StringComparison.OrdinalIgnoreCase)))
@@ -372,7 +389,11 @@ public class ProductService
                      && (!minPrice.HasValue || p.Price >= minPrice.Value)
                      && (string.IsNullOrWhiteSpace(keyword) || p.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
                                                              || p.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                                                             || p.ProductUrl.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                                                             || p.ProductUrl.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                                             || (!string.IsNullOrWhiteSpace(keywordAlt) && (
+                                                                    p.Name.Contains(keywordAlt, StringComparison.OrdinalIgnoreCase)
+                                                                 || p.Description.Contains(keywordAlt, StringComparison.OrdinalIgnoreCase)
+                                                                 || p.ProductUrl.Contains(keywordAlt, StringComparison.OrdinalIgnoreCase))))
                      && (string.IsNullOrWhiteSpace(gender)
                          || string.Equals(p.Gender, gender, StringComparison.OrdinalIgnoreCase)
                          || ((string.Equals(gender, "Nữ", StringComparison.OrdinalIgnoreCase) || string.Equals(gender, "Nam", StringComparison.OrdinalIgnoreCase))
@@ -382,8 +403,9 @@ public class ProductService
                              && !string.Equals(p.Gender, "Bé trai", StringComparison.OrdinalIgnoreCase)
                              && !p.Name.Contains("bé gái", StringComparison.OrdinalIgnoreCase)
                              && !p.Name.Contains("bé trai", StringComparison.OrdinalIgnoreCase)
-                             && !p.Name.Contains("trẻ em", StringComparison.OrdinalIgnoreCase))))
-            .OrderBy(p => p.Price)
+                             && !p.Name.Contains("trẻ em", StringComparison.OrdinalIgnoreCase))));
+
+        return (sortPriceDesc ? filtered.OrderByDescending(p => p.Price) : filtered.OrderBy(p => p.Price))
             .ThenBy(p => p.Id)
             .ToList();
     }

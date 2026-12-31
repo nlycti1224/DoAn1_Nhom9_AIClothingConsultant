@@ -320,6 +320,10 @@ namespace AIClothingConsultant.Web.Services
                     bool excludeKids = !criteria.IsKidsQuery
                         && !string.Equals(criteria.Gender, "Bé gái", StringComparison.OrdinalIgnoreCase)
                         && !string.Equals(criteria.Gender, "Bé trai", StringComparison.OrdinalIgnoreCase);
+                    bool wantsCheapest = Regex.IsMatch(
+                        (rewrittenQuery ?? "").ToLowerInvariant(),
+                        @"(?<!\p{L})(?:rẻ nhất|re nhat|rẻ hơn|re hon|giá rẻ|gia re|tiết kiệm|tiet kiem|bình dân|binh dan|sale|giảm giá|giam gia|giá tốt|gia tot)(?!\p{L})");
+                    bool sortPriceDesc = !wantsCheapest && criteria.MaxPrice.HasValue;
 
                     bool hasFilter = hasExplicitProductFilter || criteria.Gender != null;
                     if (hasFilter && criteria.Categories.Count > 1)
@@ -328,7 +332,7 @@ namespace AIClothingConsultant.Web.Services
                         var seenIds = new HashSet<int>();
                         foreach (var cat in criteria.Categories)
                         {
-                            var part = await _productService.SearchAsync(cat, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender, excludeKids);
+                            var part = await _productService.SearchAsync(cat, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender, excludeKids, sortPriceDesc);
                             foreach (var p in part)
                                 if (seenIds.Add(p.Id)) merged.Add(p);
                         }
@@ -337,7 +341,7 @@ namespace AIClothingConsultant.Web.Services
                     else
                     {
                         matched = hasFilter
-                            ? await _productService.SearchAsync(criteria.Category, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender, excludeKids)
+                            ? await _productService.SearchAsync(criteria.Category, criteria.Color, criteria.Size, criteria.MaxPrice, criteria.MinPrice, criteria.Keyword, criteria.Gender, excludeKids, sortPriceDesc)
                             : await _productService.GetAllProductsAsync();
                         if (!hasFilter && excludeKids)
                         {
@@ -350,12 +354,21 @@ namespace AIClothingConsultant.Web.Services
                     if (useRerankAndVariants && matched.Count > 0)
                     {
                         var semanticScores = _mlClassifier.RankProducts(rewrittenQuery);
-                        bool wantsCheapest = Regex.IsMatch(
-                            (rewrittenQuery ?? "").ToLowerInvariant(),
-                            @"(?<!\p{L})(?:rẻ nhất|re nhat|rẻ hơn|re hon|giá rẻ|gia re|tiết kiệm|tiet kiem|bình dân|binh dan|sale|giảm giá|giam gia|giá tốt|gia tot)(?!\p{L})");
 
                         var ordered = matched
-                            .OrderByDescending(p => (recentChubbyContext ? ScoreChubbyFriendly(p) : 0) + semanticScores.GetValueOrDefault(p.Id, 0.0) * 10.0);
+                            .OrderByDescending(p =>
+                            {
+                                double score = (recentChubbyContext ? ScoreChubbyFriendly(p) : 0)
+                                    + semanticScores.GetValueOrDefault(p.Id, 0.0) * 10.0;
+                                if (!wantsCheapest && criteria.MaxPrice.HasValue)
+                                {
+                                    int maxP = criteria.MaxPrice.Value;
+                                    score += p.Price >= maxP * 0.5 ? 5.0
+                                           : p.Price >= maxP * 0.35 ? 1.0
+                                           : -4.0;
+                                }
+                                return score;
+                            });
 
                         matched = (wantsCheapest
                                 ? ordered.ThenBy(p => p.Price)
@@ -995,7 +1008,7 @@ namespace AIClothingConsultant.Web.Services
             }
 
             string? keyword = null;
-            foreach (var (k, kwVal) in new (string, string)[] { ("polo", "polo"), ("thun", "thun"), ("sơ mi", "sơ mi"), ("len", "len"), ("hoodie", "hoodie"), ("blazer", "blazer"), ("jeans", "jeans"), ("kaki", "kaki"), ("cotton", "cotton") })
+            foreach (var (k, kwVal) in new (string, string)[] { ("polo", "polo"), ("thun", "thun"), ("phông", "phông"), ("sơ mi", "sơ mi"), ("len", "len"), ("hoodie", "hoodie"), ("blazer", "blazer"), ("jeans", "jeans"), ("kaki", "kaki"), ("cotton", "cotton") })
             {
                 if (lower.Contains(k)) { keyword = kwVal; break; }
             }
